@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國小全科圖解小幫手 — 各科拍題修圖 × AI 自動判斷題型與圖形動畫引導</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b7a6e'/%3E%3Cpath d='M16 18h14a6 6 0 0 1 6 6v24a4 4 0 0 0-4-4H16zM48 18H34a6 6 0 0 0-6 6v24a4 4 0 0 1 4-4h16z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <meta name="description" content="專為國小學生設計的全科 AI 學習工具：支援國語、數學、英語、自然科學、社會與生活所有科目，上傳或拍下題目圖片、裁切標記後下載，一鍵產生讓 ChatGPT 與 Gemini 自動判斷科目與題型，並以圖形和動畫一步步引導思考的專屬 Prompt。" />
+  <title>國中全科圖解小幫手 — 各科拍題修圖 × AI 自動判斷題型與圖形動畫引導</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b4cc0'/%3E%3Cpath d='M16 18h14a6 6 0 0 1 6 6v24a4 4 0 0 0-4-4H16zM48 18H34a6 6 0 0 0-6 6v24a4 4 0 0 1 4-4h16z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="專為台灣國中學生（並向下／向上涵蓋高三含以下全科）設計的 AI 圖解學習工具：支援國文、數學、英文、自然（生物／理化／地科）、社會（歷史／地理／公民）與資訊科技，上傳拍題裁切標記後下載，一鍵產生讓 Gemini 與 ChatGPT 以免費互動 SVG 動畫一步步引導思考的專屬 Prompt。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -23,8 +23,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>國小全科圖解小幫手</h1>
-          <p class="brand-subtitle">國小各科拍題修圖下載 ＋ AI 自動判斷題型、用圖形動畫一步步引導解題</p>
+          <h1>國中全科圖解小幫手</h1>
+          <p class="brand-subtitle">國中各科拍題修圖下載 ＋ AI 自動判斷題型、用互動圖形動畫一步步引導解題（亦支援高三含以下全科）</p>
         </div>
       </div>
 
@@ -40,18 +40,18 @@
             <span class="step-num">3</span>複製 Prompt 問 AI
           </li>
         </ol>
-        <button type="button" id="zhuyinToggleBtn" class="zhuyin-toggle-btn" aria-pressed="false" data-no-zhuyin="true" title="切換全站國小一、二年級國語課本式字右直排注音">
+        <button type="button" id="zhuyinToggleBtn" class="zhuyin-toggle-btn" aria-pressed="false" data-no-zhuyin="true" title="選用：切換全站字右直排注音（搭配高三含以下國小題目或需要注音輔助時開啟）">
           ㄅㄆㄇ 注音 <span id="zhuyinToggleBadge" class="zhuyin-toggle-badge">關</span>
         </button>
-        <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習星星">
+        <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習進度">
           📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge" data-no-zhuyin="true">0</span>
         </button>
-        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元互動圖解詞典">
-          📘 看懂數學的話
+        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元基礎概念補底圖解詞典">
+          📘 數學基礎圖解
         </button>
         <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
-          <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="溫暖紙本護眼配色">☀️ 紙本</button>
-          <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼薄荷配色">🌿 護眼</button>
+          <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="清爽學院藍白筆記配色">📘 學院</button>
+          <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼青瓷配色">🌿 護眼</button>
           <button type="button" class="theme-btn" data-theme-val="contrast" aria-pressed="false" title="高對比清晰模式（投影／色覺友善）">👁️ 高對比</button>
         </div>
         <button type="button" id="openManualBtn" class="btn btn-sm manual-trigger-btn" aria-haspopup="dialog">
@@ -65,34 +65,35 @@
     <!-- Live Color-Coded Flow Guidance Banner with Interactive Owl Study Companion -->
     <div id="flowCueBar" class="flow-cue-bar" data-stage="1" role="status" aria-live="polite">
       <div class="flow-cue-status">
-        <button type="button" id="mascotOwlBtn" class="mascot-owl-btn" title="我是伴學小貓頭鷹「小圖」！點我可以聽大姊姊念目前步驟喔" aria-label="伴學小貓頭鷹：點我聽大姊姊語音導覽">
+        <button type="button" id="mascotOwlBtn" class="mascot-owl-btn" title="我是伴學助教「小圖」！點我可以聽目前步驟語音導覽" aria-label="伴學助教貓頭鷹：點我聽語音導覽">
           <svg class="mascot-owl-svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
             <!-- Voice ripple waves (shown when audio is playing) -->
             <path class="owl-wave owl-wave-1" d="M54 22 C58 26 58 34 54 38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
             <path class="owl-wave owl-wave-2" d="M58 18 C63 24 63 36 58 42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <!-- Owl body -->
+            <!-- Owl body (Junior High Academic Indigo-Slate Owl with Glasses) -->
             <g class="owl-body-group">
-              <ellipse cx="30" cy="36" rx="19" ry="20" fill="#e8c38e" stroke="#6b4423" stroke-width="2.2" />
+              <ellipse cx="30" cy="36" rx="19" ry="20" fill="#7c93b8" stroke="#2c3e66" stroke-width="2.2" />
               <!-- Ear tufts -->
-              <path d="M15 21 L12 11 L22 17 Z" fill="#c99352" stroke="#6b4423" stroke-width="2" stroke-linejoin="round" />
-              <path d="M45 21 L48 11 L38 17 Z" fill="#c99352" stroke="#6b4423" stroke-width="2" stroke-linejoin="round" />
+              <path d="M15 21 L12 11 L22 17 Z" fill="#526a94" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round" />
+              <path d="M45 21 L48 11 L38 17 Z" fill="#526a94" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round" />
               <!-- Belly -->
-              <ellipse cx="30" cy="43" rx="12" ry="11" fill="#fff6e5" />
-              <path d="M24 41 Q27 44 30 41 Q33 44 36 41" fill="none" stroke="#d4a062" stroke-width="1.8" stroke-linecap="round" />
+              <ellipse cx="30" cy="43" rx="12" ry="11" fill="#eef4ff" />
+              <path d="M24 41 Q27 44 30 41 Q33 44 36 41" fill="none" stroke="#8fa6cc" stroke-width="1.8" stroke-linecap="round" />
               <!-- Wings -->
-              <path class="owl-wing-l" d="M12 32 Q6 40 13 48 Q16 42 15 35 Z" fill="#c99352" stroke="#6b4423" stroke-width="2" stroke-linejoin="round" />
-              <path class="owl-wing-r" d="M48 32 Q54 40 47 48 Q44 42 45 35 Z" fill="#c99352" stroke="#6b4423" stroke-width="2" stroke-linejoin="round" />
-              <!-- Eyes with gentle blink -->
+              <path class="owl-wing-l" d="M12 32 Q6 40 13 48 Q16 42 15 35 Z" fill="#526a94" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round" />
+              <path class="owl-wing-r" d="M48 32 Q54 40 47 48 Q44 42 45 35 Z" fill="#526a94" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round" />
+              <!-- Eyes + Academic Glasses -->
               <g class="owl-eyes">
-                <circle cx="22.5" cy="28" r="6.2" fill="#ffffff" stroke="#6b4423" stroke-width="2" />
-                <circle cx="37.5" cy="28" r="6.2" fill="#ffffff" stroke="#6b4423" stroke-width="2" />
-                <circle cx="23.5" cy="28" r="2.8" fill="#1e2a32" />
-                <circle cx="36.5" cy="28" r="2.8" fill="#1e2a32" />
+                <circle cx="22.5" cy="28" r="6.2" fill="#ffffff" stroke="#2c3e66" stroke-width="2.2" />
+                <circle cx="37.5" cy="28" r="6.2" fill="#ffffff" stroke="#2c3e66" stroke-width="2.2" />
+                <line x1="28.7" y1="28" x2="31.3" y2="28" stroke="#2c3e66" stroke-width="2" />
+                <circle cx="23.5" cy="28" r="2.8" fill="#141f33" />
+                <circle cx="36.5" cy="28" r="2.8" fill="#141f33" />
                 <circle cx="24.5" cy="26.8" r="1" fill="#ffffff" />
                 <circle cx="37.5" cy="26.8" r="1" fill="#ffffff" />
               </g>
               <!-- Beak -->
-              <path class="owl-beak" d="M27.5 32.5 L32.5 32.5 L30 37.5 Z" fill="#e68a1e" stroke="#6b4423" stroke-width="1.5" stroke-linejoin="round" />
+              <path class="owl-beak" d="M27.5 32.5 L32.5 32.5 L30 37.5 Z" fill="#e68a1e" stroke="#2c3e66" stroke-width="1.5" stroke-linejoin="round" />
               <!-- Stage prop badge (switches color/icon by data-stage) -->
               <g class="owl-prop owl-prop-1">
                 <circle cx="48" cy="49" r="9.5" fill="var(--step-1)" stroke="#ffffff" stroke-width="2" />
@@ -111,11 +112,11 @@
           </svg>
         </button>
         <span class="flow-cue-dot" aria-hidden="true"></span>
-        <span id="flowCueText">步驟 1（綠色）：請選擇科目（或保持 AI 自動判斷）並上傳／拍下題目圖片</span>
+        <span id="flowCueText">步驟 1（深海青）：請選擇科目（或保持 AI 自動判斷）並上傳／拍下題目圖片</span>
         <div class="voice-guide-actions">
-          <button type="button" id="flowSpeakBtn" class="speak-pill-btn" title="聽 Gemini 大姊姊真人語音念出目前步驟說明">🔊 大姊姊念給我聽</button>
-          <button type="button" id="welcomeVoiceBtn" class="speak-pill-btn" title="聽 Gemini 大姊姊真人語音歡迎導覽">🎧 歡迎導覽</button>
-          <button type="button" id="autoVoiceCueBtn" class="speak-pill-btn is-cue-on" aria-pressed="true" title="完成裁切、收藏錯題、獲得學習星星時自動播放大姊姊鼓勵語音">🔔 語音鼓勵：開</button>
+          <button type="button" id="flowSpeakBtn" class="speak-pill-btn" title="聽語音導覽念出目前步驟說明">🔊 步驟語音導覽</button>
+          <button type="button" id="welcomeVoiceBtn" class="speak-pill-btn" title="聽國中全科圖解小幫手語音介紹">🎧 歡迎導覽</button>
+          <button type="button" id="autoVoiceCueBtn" class="speak-pill-btn is-cue-on" aria-pressed="true" title="完成裁切、收藏錯題、獲得學習星星時自動播放語音鼓勵">🔔 語音鼓勵：開</button>
         </div>
       </div>
       <div class="color-legend" aria-label="色彩功能對照">
@@ -133,8 +134,8 @@
           <div class="panel-title-group">
             <span id="imagePanelBadge" class="panel-badge">1–2</span>
             <div>
-              <h2 id="imagePanelHeading">上傳國小各科題目與畫面調整</h2>
-              <p class="panel-desc">不限科目都能上傳，裁切重點、遮掉答案、調亮考卷後直接下載</p>
+              <h2 id="imagePanelHeading">上傳國中各科題目與畫面調整</h2>
+              <p class="panel-desc">支援國中全科及高三含以下各科，裁切單題、遮掉算式答案、調亮考卷後直接下載</p>
             </div>
           </div>
           <button type="button" id="changePhotoBtn" class="btn btn-secondary btn-sm is-hidden" style="display:none;">
@@ -144,29 +145,29 @@
 
         <div class="panel-body">
           <!-- Dedicated All-Subject Field -->
-          <div class="subject-bar" role="region" aria-label="國小全科科目選擇欄位">
+          <div class="subject-bar" role="region" aria-label="國中與高三含以下全科科目選擇欄位">
             <div class="subject-bar-head">
-              <label class="subject-bar-label" for="subjectSelect">題目科目欄位（支援高三(含)以下所有科目）</label>
+              <label class="subject-bar-label" for="subjectSelect">題目科目欄位（國中全科・並支援高三(含)以下所有科目）</label>
               <span class="subject-bar-hint">預設由 Gemini／ChatGPT 看圖自動判斷</span>
             </div>
             <div class="subject-bar-controls">
               <select id="subjectSelect" class="select-input">
                 <option value="auto">✨ 全科（高三含以下）・由 AI 看圖自動判斷科目與題型（推薦）</option>
-                <option value="math">數學（國小計算應用至國高中代數、幾何、三角、向量、機率）</option>
-                <option value="chinese">國語／國文（字音字形、成語修辭、古文賞析、閱讀理解、作文）</option>
-                <option value="english">英語／英文（單字發音、句型文法、克漏字、對話與閱讀）</option>
-                <option value="science">自然科學（國小自然、國中理化生物、高中物理／化學／生物／地科）</option>
-                <option value="social">社會（台灣與世界地理、歷史、家鄉文化、公民與社會）</option>
-                <option value="life">生活／資訊／綜合（低年級生活、健康安全、資訊科技、藝文）</option>
+                <option value="math">數學（國中代數、函數、幾何證明、機率統計，及國小至高中數學）</option>
+                <option value="chinese">國文（文言文／白話文閱讀、修辭成語、字音字形、會考寫作）</option>
+                <option value="english">英文（時態文法、子句結構、克漏字、對話與會考閱讀測驗）</option>
+                <option value="science">自然（國中生物／理化［物理・化學］／地科，及國小至高中自然）</option>
+                <option value="social">社會（歷史、地理、公民與社會、跨科圖表素養題）</option>
+                <option value="life">資訊科技／綜合（程式邏輯、演算法、資料結構、生活與綜合）</option>
               </select>
               <div class="subject-chips" id="subjectChips" role="group" aria-label="快速切換科目">
                 <button type="button" class="subject-chip is-selected" data-subject="auto">✨ AI 自動判斷</button>
                 <button type="button" class="subject-chip" data-subject="math">數學</button>
-                <button type="button" class="subject-chip" data-subject="chinese">國語／國文</button>
-                <button type="button" class="subject-chip" data-subject="english">英語／英文</button>
+                <button type="button" class="subject-chip" data-subject="chinese">國文</button>
+                <button type="button" class="subject-chip" data-subject="english">英文</button>
                 <button type="button" class="subject-chip" data-subject="science">自然／理化生</button>
-                <button type="button" class="subject-chip" data-subject="social">社會</button>
-                <button type="button" class="subject-chip" data-subject="life">生活／資訊</button>
+                <button type="button" class="subject-chip" data-subject="social">社會（歷地公）</button>
+                <button type="button" class="subject-chip" data-subject="life">資訊／綜合</button>
               </div>
             </div>
           </div>
@@ -214,8 +215,8 @@
               </div>
             </div>
 
-            <h3>上傳高三(含)以下任一科目的題目照片或截圖</h3>
-            <p class="upload-hint">國語／國文、數學、英文、自然（物理／化學／生物／地科）、社會、生活與資訊通通支援！可選圖、拍照、拖曳或按 Ctrl+V 貼上</p>
+            <h3>上傳國中各科（或高三含以下任一科目）的題目照片或截圖</h3>
+            <p class="upload-hint">國文、英文、數學、自然（生物／理化／物理／化學／地科）、社會（歷史／地理／公民）與資訊通通支援！可選圖、拍照、拖曳或按 Ctrl+V 貼上</p>
 
             <div class="upload-actions">
               <button type="button" id="pickFileBtn" class="btn btn-primary btn-lg">
@@ -229,14 +230,14 @@
             </div>
 
             <div class="sample-strip">
-              <p class="sample-label">手邊沒有考卷？點一題各科範例立刻試玩：</p>
+              <p class="sample-label">手邊沒有考卷？點一題國中各科範例立刻試玩：</p>
               <div class="sample-buttons">
-                <button type="button" class="sample-chip" data-sample="low_math">低年級數學：加減分糖果</button>
-                <button type="button" class="sample-chip" data-sample="low_life">低年級生活：小豆子發芽</button>
-                <button type="button" class="sample-chip" data-sample="math">數學：分數分披薩</button>
-                <button type="button" class="sample-chip" data-sample="science">自然：燈泡串並聯</button>
-                <button type="button" class="sample-chip" data-sample="chinese">國語：閱讀與成語</button>
-                <button type="button" class="sample-chip" data-sample="english">英語：句型情境填空</button>
+                <button type="button" class="sample-chip" data-sample="math_algebra">國一數學：二元一次聯立應用</button>
+                <button type="button" class="sample-chip" data-sample="math_geo">國三數學：相似形與畢氏定理</button>
+                <button type="button" class="sample-chip" data-sample="science_physics">國二理化：歐姆定律串並聯</button>
+                <button type="button" class="sample-chip" data-sample="science_bio">國一生物：孟德爾遺傳方格</button>
+                <button type="button" class="sample-chip" data-sample="chinese">國二國文：文言文與修辭</button>
+                <button type="button" class="sample-chip" data-sample="english">國三英文：時態與關代句型</button>
               </div>
             </div>
           </div>
@@ -391,8 +392,8 @@
             <div class="editor-footer">
               <span id="imageMeta" class="image-meta">尚未載入圖片</span>
               <div class="export-actions">
-                <button type="button" id="readSampleBtn" class="btn btn-secondary is-hidden" title="聽 Gemini 大姊姊真人語音朗讀這題範例題">
-                  🔊 聽大姊姊讀題
+                <button type="button" id="readSampleBtn" class="btn btn-secondary is-hidden" title="語音朗讀這題國中範例題目">
+                  🔊 語音讀題
                 </button>
                 <button type="button" id="saveMistakeBtn" class="btn btn-secondary" title="將整理好的題目圖與不懂處存進本機錯題本（完全不上傳雲端）">
                   📓 存進錯題本
@@ -446,24 +447,24 @@
             </div>
           </div>
 
-          <!-- Grade Level Selector -->
+          <!-- Grade Level Selector (Junior High 7-9 + Preserved All-Grades <= Grade 12) -->
           <div class="form-section">
             <div class="form-label">
               <span>2. 學生年級</span>
-              <span class="form-label-hint">調整講解語氣與視覺難度</span>
+              <span class="form-label-hint">調整講解深度、108 課綱對應與視覺難度</span>
             </div>
             <div class="choice-grid cols-2" id="gradeGroup" role="radiogroup" aria-label="學生年級">
-              <button type="button" class="choice-pill" data-group="grade" data-value="low" aria-pressed="false">
-                <span class="choice-pill-title">低年級（1–2年級）</span>
-                <span class="choice-pill-sub">全科皆附課本字右直排注音與語音朗讀，語氣超溫柔</span>
+              <button type="button" class="choice-pill" data-group="grade" data-value="g7" aria-pressed="false">
+                <span class="choice-pill-title">國一（七年級）</span>
+                <span class="choice-pill-sub">銜接國小觀念、正負數代數、生物、基礎文法與史地入門</span>
               </button>
-              <button type="button" class="choice-pill is-selected" data-group="grade" data-value="mid" aria-pressed="true">
-                <span class="choice-pill-title">中年級（3–4年級）</span>
-                <span class="choice-pill-sub">圖卡、線段圖、互動實驗小動畫</span>
+              <button type="button" class="choice-pill is-selected" data-group="grade" data-value="g8" aria-pressed="true">
+                <span class="choice-pill-title">國二（八年級）</span>
+                <span class="choice-pill-sub">理化實驗模擬、因式分解、幾何證明、時態與史地重點</span>
               </button>
-              <button type="button" class="choice-pill" data-group="grade" data-value="high" aria-pressed="false">
-                <span class="choice-pill-title">高年級（5–6年級）</span>
-                <span class="choice-pill-sub">邏輯拆解、心智圖、實驗與地圖動畫</span>
+              <button type="button" class="choice-pill" data-group="grade" data-value="g9" aria-pressed="false">
+                <span class="choice-pill-title">國三（九年級・會考衝刺）</span>
+                <span class="choice-pill-sub">相似形與圓、地科電學、跨冊統整與會考素養題圖解推導</span>
               </button>
               <button type="button" class="choice-pill" data-group="grade" data-value="highschool" aria-pressed="false">
                 <span class="choice-pill-title">高三(含)以下各科</span>
@@ -472,14 +473,14 @@
             </div>
           </div>
 
-          <!-- Low-Grade Simple Focus Mode Banner (Auto-collapses advanced settings for Grade 1-2) -->
+          <!-- Simple Focus Mode Banner (Collapses advanced settings for quick photo-to-AI workflow) -->
           <div id="simpleModeBar" class="simple-mode-bar">
             <div class="simple-mode-info">
-              <span id="simpleModeTitle" class="simple-mode-title">🧸 低年級專注簡易模式</span>
-              <span id="simpleModeDesc" class="simple-mode-desc">收合進階選項，只留大按鈕讓小朋友獨立操作</span>
+              <span id="simpleModeTitle" class="simple-mode-title">🎯 極簡專注模式</span>
+              <span id="simpleModeDesc" class="simple-mode-desc">收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕</span>
             </div>
             <button type="button" id="toggleSimpleModeBtn" class="btn btn-secondary btn-sm simple-mode-btn" aria-expanded="true">
-              🧸 切換簡易模式
+              🎯 切換極簡模式
             </button>
           </div>
 
@@ -575,8 +576,8 @@
 
             <label class="toggle-row">
               <span class="toggle-text">
-                <strong>🔊 Canvas 內建「念給我聽」語音朗讀（低年級推薦）</strong>
-                <span>要求 AI 在動畫加上免費中文語音朗讀按鈕，邊聽邊看更輕鬆</span>
+                <strong>🔊 Canvas 內建「念給我聽」語音朗讀（選用）</strong>
+                <span>要求 AI 在動畫加上免費中文語音朗讀按鈕，聽覺輔助更輕鬆</span>
               </span>
               <span class="switch">
                 <input type="checkbox" id="toggleVoiceReadAloud" />
@@ -586,8 +587,8 @@
 
             <label class="toggle-row">
               <span class="toggle-text">
-                <strong>ㄅㄆㄇ 課本式「字右直排注音」（低年級各科必開）</strong>
-                <span>要求 AI 在全科動畫與所有中文加上國小一、二年級國語課本同款字右直排注音</span>
+                <strong>ㄅㄆㄇ 課本式「字右直排注音」（國小題目／注音輔助選用）</strong>
+                <span>勾選後要求 AI 在動畫與中文加上字右直排注音（適合高三含以下模式遇到國小題或閱讀輔助）</span>
               </span>
               <span class="switch">
                 <input type="checkbox" id="toggleZhuyinPrompt" />
@@ -608,15 +609,15 @@
             <div class="knowledge-box">
               <div class="math-words-inline-bar">
                 <div class="math-words-inline-left">
-                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接用離線互動動畫看懂 1–6 年級 72 個數學詞語">
-                    📘 打開「看懂數學的話」（72 單元動畫詞典）
+                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！快速回顧國小 1–6 年級 72 個數學先修基礎詞語動畫（補底銜接國中）">
+                    📘 打開「數學基礎概念圖解」（72 單元先修補底）
                   </button>
-                  <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排看懂國小最容易搞混的 12 對數學詞（如平分vs分裝、周長vs面積）">
+                  <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排複習最容易搞混的 12 對基礎數學詞（如因數vs倍數、體積vs容積、比vs比值）">
                     ⚡ 12 對易混詞比一比
                   </button>
-                  <span class="math-words-inline-desc">看不懂題目裡的數學詞？先玩 1–6 年級離線圖解，查完可一鍵帶回問 Gemini！</span>
+                  <span class="math-words-inline-desc">國中數學忘記國小先修定義（分數、比率、因倍數、圓面積）？先玩離線圖解，查完一鍵帶回問 Gemini！</span>
                 </div>
-                <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用「看懂數學的話」圖解詞典">🔊 詞典怎麼用</button>
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用數學基礎圖解詞典">🔊 詞典怎麼用</button>
               </div>
               <div class="knowledge-chips" id="knowledgeChips" role="group" aria-label="知識急救站可點選項目">
                 <button type="button" class="knowledge-chip is-selected" data-knowledge="prereq" aria-pressed="true">
@@ -666,12 +667,12 @@
                   <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
                   <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
                 </div>
-                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、或直接貼上／念出一句題目自動幫你標出數學詞！"></textarea>
+                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂「相似形輔助線」、「串並聯分壓分流」、「文言文倒裝」或「現在完成式」；貼上數學題也可自動標記先修詞語！"></textarea>
                 <div class="quick-tags" aria-label="快速填入不懂的地方">
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目在問什麼。">+ 看不懂題意</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我不知道第一步該怎麼開始。">+ 不知第一步怎麼做</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="這幾個選項看起來都很像，我分不清楚差別。">+ 選項分不出來</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我做到一半卡住了，不知道接下來要怎麼算。">+ 做到一半卡住</button>
+                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目條件之間的關係，不知道如何列式或畫圖。">+ 不知如何列式／畫圖</button>
+                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我不確定這題應該套用哪一個公式、定理或文法規則。">+ 不知用哪個公式／規則</button>
+                  <button type="button" class="quick-tag" data-target="confused" data-phrase="這幾個選項看起來都很像，我分不清楚關鍵差異。">+ 選項差異分不清</button>
+                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我推導到一半卡住了，不確定下一步怎麼化簡或推論。">+ 推導到一半卡住</button>
                 </div>
               </div>
 
@@ -680,23 +681,23 @@
                   <label for="wantToKnowInput">💡 我最想知道／想弄懂什麼？</label>
                   <button type="button" id="voiceWantBtn" class="voice-btn" data-voice-target="want" title="使用麥克風直接說出想知道什麼">🎤 用說的</button>
                 </div>
-                <textarea id="wantToKnowInput" class="inquiry-textarea" rows="2" placeholder="例如：想知道為什麼要用這個方法、想看圖形怎麼切開、想知道這個名詞或成語的意思..."></textarea>
+                <textarea id="wantToKnowInput" class="inquiry-textarea" rows="2" placeholder="例如：想看公式推導過程、想看輔助線怎麼畫、想看電路電流模擬、或想了解文言文／英文子句結構..."></textarea>
                 <div class="quick-tags" aria-label="快速填入想知道什麼">
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想知道「為什麼」要這樣算／這樣推論。">+ 想知道為什麼</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想先看一個更簡單的圖形動畫示範。">+ 看簡單動畫示範</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後用到的課本觀念或名詞。">+ 弄懂背後觀念</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請用更簡單白話的說法，字不要太多。">+ 更白話字少一點</button>
+                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想知道「為什麼」要這樣推導／公式背後的原理。">+ 想知道推導原理</button>
+                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請先用一個數字較簡單的暖身例題做圖形動畫示範。">+ 先看簡單暖身動畫</button>
+                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後考的 108 課綱核心觀念與常考陷阱。">+ 弄懂會考核心與陷阱</button>
+                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請幫我條列重點步驟搭配圖解，避免長篇大論。">+ 條列重點配圖解</button>
                 </div>
               </div>
 
               <!-- #3: Word-Problem Sentence Math-Word Highlighter -->
-              <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學詞">
+              <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學先修詞">
                 <div class="sentence-scan-head">
-                  <span>🔍 句子自動抓數學詞（🔵數量 🟠數學詞 🔴陷阱詞，點字即開動畫）</span>
+                  <span>🔍 句子自動抓數學先修詞（🔵數量 🟠數學詞 🔴陷阱詞，點字即開動畫補底）</span>
                   <div class="sentence-demo-row">
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="排隊有 5 人，小美排第 2 個，小明比小美多 3 顆糖，還剩下幾顆？">試試：低年級</button>
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="14 顆糖每 3 顆分裝一袋，至少需要幾個袋子？請問餘數代表什麼？">試試：中年級</button>
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="外套原價 500 元打八折，箱子容積與體積怎麼算才不會搞混？">試試：高年級</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="將 36 和 48 做質因數分解，求最大公因數與最小公倍數，1 是質數嗎？">試試：國一先修</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="某商品原價 800 元打八折，兩量成正比時，比與比值的順序可以顛倒嗎？">試試：國二銜接</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="半徑 6 公分、圓心角 120 度的扇形面積與柱體表面積、容積要怎麼區分？">試試：國三複習</button>
                   </div>
                 </div>
                 <div id="sentenceHighlightOut" class="sentence-highlight-out is-hidden"></div>
@@ -704,10 +705,10 @@
               </div>
 
               <!-- Smart 72-Unit Math-Words Instant Recommendation Chips -->
-              <div id="mathWordsSmartBox" class="math-words-smart-box is-hidden" aria-label="推薦的看懂數學的話互動動畫">
+              <div id="mathWordsSmartBox" class="math-words-smart-box is-hidden" aria-label="推薦的數學基礎圖解互動動畫">
                 <div class="math-words-smart-head">
-                  <span id="mathWordsSmartLabel">✨ 相關數學圖解動畫（點一下直接玩）：</span>
-                  <button type="button" id="openMathWordsSmartMoreBtn" class="mini-voice-btn" title="瀏覽全部 1–6 年級 72 個數學圖解單元">📘 瀏覽全部 72 單元</button>
+                  <span id="mathWordsSmartLabel">✨ 相關數學基礎圖解動畫（點一下直接玩）：</span>
+                  <button type="button" id="openMathWordsSmartMoreBtn" class="mini-voice-btn" title="瀏覽全部 1–6 年級 72 個數學基礎圖解單元">📘 瀏覽全部 72 單元</button>
                 </div>
                 <div id="mathWordsSmartChips" class="math-words-smart-chips"></div>
               </div>
@@ -796,7 +797,7 @@
   <div id="cameraModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="cameraModalTitle">拍攝國小題目</h3>
+        <h3 id="cameraModalTitle">拍攝國中題目</h3>
         <button type="button" id="closeCameraBtn" class="btn btn-ghost btn-sm" aria-label="關閉相機">✕ 關閉</button>
       </div>
       <div class="camera-body">
@@ -816,7 +817,7 @@
   <div id="manualModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
     <div class="modal-card manual-modal-card">
       <div class="modal-head">
-        <h3 id="manualModalTitle">📖 全科圖解小幫手 — 操作手冊</h3>
+        <h3 id="manualModalTitle">📖 國中全科圖解小幫手 — 操作手冊</h3>
         <div class="modal-head-actions">
           <button type="button" id="speakManualBtn" class="speak-pill-btn" title="聽 Gemini 大姊姊真人語音朗讀目前分頁說明">🔊 朗讀本頁說明</button>
           <button type="button" id="closeManualBtn" class="btn btn-ghost btn-sm" aria-label="關閉操作手冊">✕ 關閉</button>
@@ -846,8 +847,8 @@
               <p>用「裁切題目」框出要問的那一題，用「白筆遮答案」塗掉算式或名字，微歪可用「📐 ±15° 歪斜微調」拉正、點「✨ 考卷清晰模式」去陰影，最後按「下載整理好的題目圖」或「複製圖片」。</p>
             </div>
             <div class="manual-card">
-              <strong>步驟 3：選年級（含「高三(含)以下各科」）→ 點內定按鈕前往 Gemini</strong>
-              <p>選好年級（低／中／高年級或「高三(含)以下各科」）、勾選「📚 知識急救站」，還可在第 7 區寫下或按「🎤 用說的」表達不懂處，接著直接點最上方內定按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>！</p>
+              <strong>步驟 3：選年級（國一～國三或「高三(含)以下各科」）→ 前往 Gemini</strong>
+              <p>選好年級（國一／國二／國三會考衝刺或「高三(含)以下各科」）、勾選「📚 知識急救站」，還可在第 7 區寫下或按「🎤 用說的」表達不懂處，接著直接點最上方內定按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>！</p>
             </div>
             <div class="manual-card">
               <strong>步驟 4：在 Gemini 開 Canvas → 貼圖片與 Prompt 送出！</strong>
@@ -859,7 +860,7 @@
             <strong>💡 免費版 Gemini Canvas 必顯示圖形 2 秘訣：</strong>① 本程式預設已啟用 <strong>「⚡ 精簡高命中」</strong> 模式，強制 Gemini 實際輸出完整 HTML 程式碼與首幀靜態 <code>&lt;svg&gt;</code>；② 送出後若右側停在「程式碼（Code）」請點右上角切換 <strong>「預覽（Preview）」</strong>，若 Gemini 只口頭說做好了卻沒圖形，點一鍵救火鈕 <strong>「🖼️ Canvas 沒顯示圖形！立刻修復」</strong> 貼給它即可立刻重畫！
           </div>
           <div class="manual-callout">
-            <strong>🎨 色彩管理與柔和豆沙綠護眼模式：</strong>頂部可隨時切換 <strong>☀️ 紙本（預設）／🌿 護眼（柔和低眩光豆沙綠，無刺眼純白）／👁️ 高對比</strong>；步驟色塊：🟢 綠＝上傳 ｜ 🟠 橘＝修圖下載 ｜ 🔵 藍＝複製前往 Gemini ｜ 🔴 紅＝紅筆圈題與還原。
+            <strong>🎨 色彩管理與柔和青瓷護眼模式：</strong>頂部可隨時切換 <strong>📘 學院（預設）／🌿 護眼（柔和低眩光青瓷，無刺眼純白）／👁️ 高對比</strong>；步驟色塊：🌊 深海青＝上傳 ｜ 🟠 琥珀橘＝修圖下載 ｜ 🔷 學院靛藍＝複製前往 Gemini ｜ 🔴 柔紅＝紅筆圈題與還原。
           </div>
         </div>
 
@@ -871,23 +872,23 @@
           <div class="manual-card-grid">
             <div class="manual-card">
               <strong>✂️ 裁切題目 ＋ 一張考卷連續裁多題</strong>
-              <p>拖曳橘色圓點框住要問的那一題後按確認裁切（工具列附「🔊 怎麼用」大姊姊語音）；裁完第 1 題後，下方會出現「✂️ 回到整張考卷・繼續裁下一題」，保留清晰度直接框第 2 題，免重複拍照！</p>
+              <p>拖曳橘色圓點框住要問的那一題後按確認裁切；裁完第 1 題後，下方會出現「✂️ 回到整張考卷・繼續裁下一題」，保留清晰度設定直接框第 2 題，免重複拍照！</p>
             </div>
             <div class="manual-card">
               <strong>🖍️ 紅筆圈題 ／ ⬜ 白筆遮答案</strong>
-              <p>紅筆圈出卡關小題，Prompt 會自動提醒 AI 優先講解紅筆處；白筆可塗蓋草稿、答案與學生姓名（附動態示範圖與「🔊 怎麼用」），AI 會自動忽略白色塗蓋區。</p>
+              <p>紅筆圈出卡關小題，Prompt 會自動提醒 AI 優先講解紅筆處；白筆可塗蓋草稿、答案與學生姓名，AI 會自動忽略白色塗蓋區。</p>
             </div>
             <div class="manual-card">
               <strong>↺↻ 90° 旋轉 ／ 📐 ±15° 歪斜微調</strong>
               <p>拍橫了可一鍵 90° 扶正，書桌拍微歪可用「歪斜微調（±15°）」滑桿拉直；隨時可按「復原」或「還原原圖」。</p>
             </div>
             <div class="manual-card">
-              <strong>✨ 考卷清晰模式 ＋ 全 6 題範例讀題</strong>
-              <p>一鍵提升亮度與黑白對比去除檯燈陰影（紅筆圈題仍保留鮮明紅色）；點任一科範例練習題（低年級數學／生活、數學、自然、國語、英語）皆可點「🔊 聽大姊姊讀題」。</p>
+              <strong>✨ 考卷清晰模式</strong>
+              <p>一鍵提升亮度與黑白對比去除檯燈陰影，而且你畫的「紅筆圈題」會自動保留鮮明紅色！</p>
             </div>
             <div class="manual-card">
-              <strong>📓 本機「我的錯題本」＋ 🎯 最常卡關數學詞 ＋ 🖨️ 複習單</strong>
-              <p>按「📓 存進錯題本」保存於本機 IndexedDB，自動標記對應數學詞、頂部統計「🎯 最常卡關 Top 3」、卡片可點「📘 重看詞語動畫」；點亮「⭐ 弄懂了」升級稱號還有專屬歡呼語音，A4 複習單也會印出「⚠️ 迷思提醒口訣」！</p>
+              <strong>📓 本機「我的錯題本」＋ ⭐ 學習星星</strong>
+              <p>按「📓 存進錯題本」會保存在裝置本機瀏覽器（IndexedDB），可依科目篩選、標記「⭐ 弄懂了」升級學習稱號，還能一鍵列印 A4 <strong>「段考錯題複習單」</strong>！</p>
             </div>
             <div class="manual-card">
               <strong>📥 下載 PNG ／ 複製圖片</strong>
@@ -898,8 +899,8 @@
 
         <!-- Tab 3: Animation, Voices, Zhuyin & Knowledge Toolkit -->
         <div class="manual-pane is-hidden" data-pane="anim">
-          <h4>免費互動動畫、📘 看懂數學的話、大姊姊真人語音與 📚 知識急救站</h4>
-          <p class="manual-lead">所有動畫、離線數學詞典與語音皆以「零額外費用、不暴雷答案、各年級友善」為核心設計。</p>
+          <h4>免費互動動畫、內建大姊姊真人語音、課本注音與 📚 知識急救站</h4>
+          <p class="manual-lead">所有動畫與語音皆以「零額外費用、不暴雷答案、各年級友善」為核心設計。</p>
 
           <div class="manual-card-grid">
             <div class="manual-card">
@@ -907,20 +908,16 @@
               <p>預設使用「⚡ 精簡高命中」Prompt 強制輸出靜態 <code>&lt;svg&gt;</code> ＋ CSS 動畫 4 關卡（找線索 → 找方法 → 動手推理 → 驗算慶祝），答對本關才解鎖下一關；付費／進階模型也可切為「🛡️ 完整旗艦」。</p>
             </div>
             <div class="manual-card">
-              <strong>📘 看懂數學的話（72 單元動畫 ＋ 12 對易混詞 ＋ 先修階梯）</strong>
-              <p>頂部與第 6 區皆可展開 1–6 年級 72 單元離線動畫（同步護眼主題與課本注音），內建 <strong>「⚡ 12 對易混詞比一比」</strong>、<strong>「🪜 跨年級先修階梯」</strong> 與第 7 區 <strong>「🔍 句子自動抓數學詞」</strong>（🔵數量 🟠數學詞 🔴陷阱詞，點字即開動畫）。</p>
+              <strong>🎧 內建語音導覽與範例讀題</strong>
+              <p>內建多段真人 MP3 語音導覽（步驟說明、修圖工具、知識急救站、錯題本、貼到 Gemini 教學與星星鼓勵）並搭配瀏覽器中文語音即時朗讀 6 題國中範例題與歡迎導覽，免 API Key、不上傳個資！</p>
             </div>
             <div class="manual-card">
-              <strong>🚀 詞典「問 AI 詞義」升級免費 Gemini Canvas 彩色互動圖解</strong>
-              <p>在詞典任一單元點「問 AI 詞義」，已升級為嚴禁純文字 ASCII 圖、強制輸出 4 關卡彩色 SVG 互動教練網頁（含 108 課綱迷思檢核）；可直接點 <strong>「🚀 複製並前往 Gemini ↗（免費開 Canvas）」</strong>，或按 <strong>「✨ 帶回主畫面」</strong> 配考卷照片一起問！</p>
+              <strong>📘 數學基礎概念圖解（1–6 年級 72 單元先修補底）</strong>
+              <p>國中數學卡在先修定義（如質因數、比與比值、正比、體積容積、扇形面積）？內建 72 單元離線動畫、<strong>「⚡ 12 對易混詞比一比」</strong>、<strong>「🪜 跨年級先修階梯」</strong>與第 7 區 <strong>「🔍 句子抓數學先修詞」</strong>，查完可一鍵帶回 Gemini 第 1 關破迷思！</p>
             </div>
             <div class="manual-card">
-              <strong>🎧 內建 31 段 Gemini「溫柔親切大姊姊」真人語音</strong>
-              <p>免 API Key、離線即時播放：頂部有「🎧 歡迎導覽」、「🔊 大姊姊念給我聽」（點伴學小貓頭鷹「小圖」也會同步念！），左欄修圖工具與 6 題全科範例、右欄各欄位、數學詞典、貼到 Gemini 教學與錯題本皆有專屬語音，升級稱號還會播歡呼語音！</p>
-            </div>
-            <div class="manual-card">
-              <strong>ㄅㄆㄇ 課本字右直排注音 ＋ 🧸 低年級簡易模式</strong>
-              <p>啟動與重新整理時注音內定為「關」，隨時可一鍵開啟國小一、二年級課本同款字右直排注音；點選「低年級（1–2年級）」會自動開啟課本注音、語音朗讀與「🧸 簡易模式」收合進階設定。</p>
+              <strong>🎯 極簡專注模式 ＋ 選用 ㄅㄆㄇ 字右直排注音</strong>
+              <p>想要乾淨無干擾畫面時，可一鍵切換「🎯 極簡專注模式」收合進階設定；當使用「高三(含)以下各科」遇到國小題目或需要注音輔助時，也可隨時開啟頂部「ㄅㄆㄇ 注音」（預設為關）。</p>
             </div>
             <div class="manual-card">
               <strong>📚 知識急救站（雙軌不中斷、換數字防暴雷）</strong>
@@ -929,7 +926,7 @@
           </div>
 
           <div class="manual-callout">
-            <strong>跨學段全科自動適配（國小至高三 108 課綱）：</strong>國小階段畫線段圖、積木方格、分數切餅、電路開關與字形部首；切換 <strong>「高三(含)以下各科」</strong> 後自動擴充函數座標圖、三角單位圓、向量合成、受力／光學模擬、化學粒子平衡、古文／英文長難句結構與歷史因果時間軸！
+            <strong>跨學段全科自動適配（國中 7–9 年級會考 ＋ 高三含以下全科 108 課綱）：</strong>國中階段自動匹配代數天平／函數坐標、幾何輔助線與相似全等、理化受力光學電路與化學粒子模擬、生物遺傳棋盤、地科板塊星體、文言／英文長難句結構與史地因果時間軸；切換 <strong>「高三(含)以下各科」</strong> 亦可無縫支援國小至高中學測／分科測驗全科！
           </div>
         </div>
 
@@ -942,24 +939,20 @@
               <p>請依序檢查 2 步：① 看 Gemini 右側 Canvas 上方是否停在「<strong>程式碼（Code）</strong>」，點擊切換成「<strong>預覽（Preview）</strong>」；② 若 Gemini 只口頭說「我已經在右邊準備好」卻沒輸出程式碼，或做成純文字文件／空白 SVG，直接點本程式的「<strong>🖼️ Canvas 沒顯示圖形！立刻修復</strong>」救火鈕貼給 Gemini，立刻就會補出完整的彩色圖形網頁！</p>
             </div>
             <div class="manual-faq-item">
-              <strong>Q2：在「看懂數學的話」點「問 AI 詞義」貼給免費版 Gemini，要怎麼顯示彩色互動圖解（而不是純文字圖）？</strong>
-              <p>提問已內建「嚴禁純文字字元圖、強制輸出完整 HTML＋彩色 SVG 4 關卡教練網頁」規則！請點彈窗裡的 <strong>「🚀 複製並前往 Gemini ↗（免費開 Canvas）」</strong>，進入 Gemini 後點輸入框下方 <strong>「工具 → Canvas」</strong> 再貼上送出即可（若停在程式碼頁，點右上角 <strong>「預覽 Preview」</strong>）。</p>
-            </div>
-            <div class="manual-faq-item">
-              <strong>Q3：為什麼點「直接拍照」無法開啟鏡頭？</strong>
+              <strong>Q2：為什麼點「直接拍照」無法開啟鏡頭？</strong>
               <p>瀏覽器規定必須在 HTTPS 安全連線（如 GitHub Pages 網址）下才能啟用相機，並請點擊「允許」相機權限；若本機直接開檔案或裝置無鏡頭，系統會自動改為選取相簿圖片。</p>
             </div>
             <div class="manual-faq-item">
-              <strong>Q4：如果 AI 講太快、字太多或不小心要暴雷怎麼辦？</strong>
+              <strong>Q3：如果 AI 講太快、字太多或不小心要暴雷怎麼辦？</strong>
               <p>直接點 Prompt 下方的「🛟 救火快捷句」（例如「講太快！拆更小步＋畫圖」、「別暴雷！換簡單數字示範」、「字太多！3 句白話重說」），一鍵複製貼到對話框立刻拉回節奏。</p>
             </div>
             <div class="manual-faq-item">
-              <strong>Q5：照片、錯題本、數學詞典與內建語音安全嗎？會消耗 API 費用嗎？</strong>
+              <strong>Q4：照片、錯題本、數學詞典與內建語音安全嗎？會消耗 API 費用嗎？</strong>
               <p>完全安全且免費！本 App 為 100% 純前端靜態網頁，圖片修圖、本機錯題本、72 單元離線「看懂數學的話」與 31 段內嵌大姊姊 MP3 語音全部在本機執行，程式內不含任何 API Key 也不會上傳資料至開發者伺服器。</p>
             </div>
             <div class="manual-faq-item">
               <strong>👨‍👩‍👧 老師／家長班級預設連結用法</strong>
-              <p>選好年級（如 <code>low</code> 或 <code>highschool</code>）、科目與護眼配色後，點「🔗 複製老師／家長班級預設連結」貼到班級群組，學生點開網址即自動套用全部設定！</p>
+              <p>選好年級（如 <code>g7</code>、<code>g8</code>、<code>g9</code> 或 <code>highschool</code>）、科目與護眼配色後，點「🔗 複製老師／家長班級預設連結」貼到班級群組，學生點開網址即自動套用全部設定！</p>
             </div>
           </div>
         </div>
@@ -989,14 +982,14 @@
 
       <div class="notebook-banner">
         <div class="notebook-stats">
-          <div class="notebook-rank-badge" id="notebookRankBadge">🌱 探索小芽</div>
+          <div class="notebook-rank-badge" id="notebookRankBadge">🌱 探索新手</div>
           <div class="notebook-stat-nums">
             <span id="notebookTotalText">已收藏 0 題</span>
             <span aria-hidden="true">｜</span>
             <span id="notebookMasteredText">⭐ 已弄懂 0 題</span>
           </div>
         </div>
-        <button type="button" id="printMistakesBtn" class="btn btn-amber btn-sm" title="將目前篩選的錯題排版成段考前複習單列印或存成 PDF">
+        <button type="button" id="printMistakesBtn" class="btn btn-amber btn-sm" title="將目前篩選的錯題排版成段考／會考前複習單列印或存成 PDF">
           🖨️ 列印段考錯題複習單
         </button>
       </div>
@@ -1010,11 +1003,11 @@
         <button type="button" class="nb-filter-btn is-active" data-nb-filter="all">全部</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="unmastered">還沒弄懂</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="math">數學</button>
-        <button type="button" class="nb-filter-btn" data-nb-filter="chinese">國語</button>
-        <button type="button" class="nb-filter-btn" data-nb-filter="english">英語</button>
+        <button type="button" class="nb-filter-btn" data-nb-filter="chinese">國文</button>
+        <button type="button" class="nb-filter-btn" data-nb-filter="english">英文</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="science">自然</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="social">社會</button>
-        <button type="button" class="nb-filter-btn" data-nb-filter="life">生活</button>
+        <button type="button" class="nb-filter-btn" data-nb-filter="life">資訊／綜合</button>
       </div>
 
       <div class="notebook-body">
@@ -1038,13 +1031,13 @@
     <div class="modal-card math-words-modal-card">
       <div class="math-words-modal-head">
         <div class="math-words-modal-title">
-          <h3 id="mathWordsModalTitle">📘 看懂數學的話｜1–6 年級 72 單元互動圖解詞典</h3>
-          <span class="math-words-modal-sub">玩完互動動畫看懂詞語後，按底部黃色按鈕即可把「詞語＋常見迷思」一鍵帶回主畫面配考卷問 Gemini！</span>
+          <h3 id="mathWordsModalTitle">📘 數學基礎概念圖解｜1–6 年級 72 單元先修補底詞典</h3>
+          <span class="math-words-modal-sub">先複習國小核心定義與易混觀念，按底部黃色按鈕即可把「詞語＋常見迷思」一鍵帶回主畫面配考卷問 Gemini！</span>
         </div>
         <div class="modal-head-actions">
-          <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較國小最容易搞混的 12 對數學詞">⚡ 12 對易混詞比一比</button>
-          <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用這本數學詞典">🔊 詞典怎麼用</button>
-          <a href="math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟獨立版看懂數學的話">↗ 新分頁開啟</a>
+          <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較最容易搞混的 12 對基礎數學詞">⚡ 12 對易混詞比一比</button>
+          <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用這本數學基礎圖解詞典">🔊 詞典怎麼用</button>
+          <a href="math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟獨立版數學基礎概念詞典">↗ 新分頁開啟</a>
           <button type="button" id="closeMathWordsBtn" class="btn btn-ghost btn-sm" aria-label="關閉數學詞典">✕</button>
         </div>
       </div>

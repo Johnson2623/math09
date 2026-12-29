@@ -1,33 +1,33 @@
 /* ==========================================================================
-   國小全科圖解小幫手 — Semantic Color Management & Eye-Care Theme System
-   色彩語意：步驟 1 上傳（青綠）｜步驟 2 修圖下載（暖橘）｜步驟 3 問 AI（鈷藍）
+   國中全科圖解小幫手 — Academic Focus Palette & Eye-Care Theme System
+   色彩語意：步驟 1 上傳（深海青）｜步驟 2 修圖下載（琥珀橘）｜步驟 3 問 AI（學院靛藍）
    ========================================================================== */
 
 :root {
-  /* Surface & Paper Palette (Default: Warm Paper) */
-  --bg-page: #faf6ee;
+  /* Surface & Notebook Palette (Default: Crisp Academic Ivory-Slate) */
+  --bg-page: #f3f6fb;
   --bg-surface: #ffffff;
-  --bg-subtle: #f3ede0;
-  --bg-canvas: #ebe4d5;
-  --bg-header: rgba(250, 246, 238, 0.94);
+  --bg-subtle: #e7edf6;
+  --bg-canvas: #dce4f0;
+  --bg-header: rgba(243, 246, 251, 0.94);
 
   /* Ink & Typography */
-  --ink-primary: #1e2a32;
-  --ink-secondary: #4a5964;
-  --ink-muted: #707f8a;
+  --ink-primary: #141f33;
+  --ink-secondary: #41516b;
+  --ink-muted: #687891;
 
-  /* 3-Step Semantic Phase Colors */
-  --step-1: #1b7a6e;
-  --step-1-hover: #146359;
-  --step-1-soft: #e4f3f0;
+  /* 3-Step Semantic Phase Colors (Junior High Edition) */
+  --step-1: #0e7490;
+  --step-1-hover: #0a5a70;
+  --step-1-soft: #e0f3f8;
 
-  --step-2: #d47a12;
-  --step-2-hover: #b8660a;
-  --step-2-soft: #fdf1e0;
+  --step-2: #c86b0d;
+  --step-2-hover: #a65508;
+  --step-2-soft: #fef1e1;
 
-  --step-3: #2563a8;
-  --step-3-hover: #1d4f88;
-  --step-3-soft: #e7f0fb;
+  --step-3: #3b4cc0;
+  --step-3-hover: #2d3b9e;
+  --step-3-soft: #eaeefc;
 
   /* Aliases for backward-compatible accent tokens */
   --accent-teal: var(--step-1);
@@ -42,27 +42,27 @@
   --accent-cobalt-hover: var(--step-3-hover);
   --accent-cobalt-soft: var(--step-3-soft);
 
-  --accent-coral: #cc4731;
-  --accent-coral-soft: #fceae6;
+  --accent-coral: #c73e3a;
+  --accent-coral-soft: #fdeceb;
 
   --accent-slate: #475569;
-  --accent-slate-soft: #edf1f5;
+  --accent-slate-soft: #ebf0f6;
 
-  /* Subject Color Tokens */
-  --subj-auto: #1b7a6e;
-  --subj-math: #2563a8;
-  --subj-chinese: #b84233;
-  --subj-english: #4c56af;
-  --subj-science: #2d7d4f;
-  --subj-social: #b56b17;
-  --subj-life: #9b426c;
+  /* Subject Color Tokens (Junior High All-Subjects) */
+  --subj-auto: #0e7490;
+  --subj-math: #3b4cc0;
+  --subj-chinese: #b43b3b;
+  --subj-english: #6d28d9;
+  --subj-science: #15803d;
+  --subj-social: #b45309;
+  --subj-life: #0284c7;
 
   /* Borders & Elevation */
-  --border-soft: #e5dccb;
-  --border-strong: #cfc3ac;
-  --shadow-sm: 0 2px 6px rgba(30, 42, 50, 0.05);
-  --shadow-md: 0 8px 24px rgba(30, 42, 50, 0.07);
-  --shadow-lg: 0 16px 40px rgba(30, 42, 50, 0.12);
+  --border-soft: #d7e0ee;
+  --border-strong: #b7c5db;
+  --shadow-sm: 0 2px 6px rgba(20, 31, 51, 0.05);
+  --shadow-md: 0 8px 24px rgba(20, 31, 51, 0.08);
+  --shadow-lg: 0 16px 40px rgba(20, 31, 51, 0.13);
 
   /* Radii & Spacing */
   --radius-sm: 8px;
@@ -79,59 +79,59 @@
   --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Eye-Care Mint Theme (柔和低眩光豆沙綠護眼模式：降低亮度、無刺眼純白) */
+/* Eye-Care Celadon Theme (柔和低眩光青瓷護眼模式：降低亮度、長時間讀題不疲勞) */
 html[data-theme="mint"] {
-  --bg-page: #c7d6c9;
-  --bg-surface: #d7e3d8;
-  --bg-subtle: #bccfc0;
-  --bg-canvas: #aec3b3;
-  --bg-header: rgba(199, 214, 201, 0.96);
-  --ink-primary: #14241e;
-  --ink-secondary: #2b443a;
-  --ink-muted: #415c51;
-  --border-soft: #9bb4a0;
-  --border-strong: #76957e;
-  --step-1: #135e4f;
-  --step-1-hover: #0d493d;
-  --step-1-soft: #bad6cb;
-  --step-2: #9e560a;
-  --step-2-hover: #7f4407;
-  --step-2-soft: #d9cfb6;
-  --step-3: #1d4d86;
-  --step-3-hover: #153b69;
-  --step-3-soft: #bfd1e0;
-  --accent-coral: #a33826;
-  --accent-coral-soft: #d9c2b9;
-  --accent-slate-soft: #bfcfc3;
-  --shadow-sm: 0 2px 6px rgba(20, 36, 30, 0.08);
-  --shadow-md: 0 8px 22px rgba(20, 36, 30, 0.1);
+  --bg-page: #c4d5ce;
+  --bg-surface: #d5e2dc;
+  --bg-subtle: #b8cdc4;
+  --bg-canvas: #a9c2b7;
+  --bg-header: rgba(196, 213, 206, 0.96);
+  --ink-primary: #112224;
+  --ink-secondary: #284245;
+  --ink-muted: #3e5b5f;
+  --border-soft: #96b2a8;
+  --border-strong: #729488;
+  --step-1: #0b5d73;
+  --step-1-hover: #074759;
+  --step-1-soft: #b6d4dc;
+  --step-2: #9c5308;
+  --step-2-hover: #7c4005;
+  --step-2-soft: #d9ceb5;
+  --step-3: #2d3c9b;
+  --step-3-hover: #202c78;
+  --step-3-soft: #bfc7e3;
+  --accent-coral: #a3322e;
+  --accent-coral-soft: #d9c0be;
+  --accent-slate-soft: #bdcec8;
+  --shadow-sm: 0 2px 6px rgba(17, 34, 36, 0.08);
+  --shadow-md: 0 8px 22px rgba(17, 34, 36, 0.11);
 }
 
 /* High-Contrast Accessible Theme (高對比清晰模式：投影／色覺友善) */
 html[data-theme="contrast"] {
   --bg-page: #ffffff;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f4f8;
-  --bg-canvas: #e5eaf0;
+  --bg-subtle: #f1f4f9;
+  --bg-canvas: #e4eaf2;
   --bg-header: rgba(255, 255, 255, 0.98);
-  --ink-primary: #0a1017;
-  --ink-secondary: #1f2d3d;
-  --ink-muted: #3d4f63;
+  --ink-primary: #0a101a;
+  --ink-secondary: #1e2c40;
+  --ink-muted: #3c4f68;
   --border-soft: #94a3b8;
   --border-strong: #475569;
-  --step-1: #0b6356;
-  --step-1-hover: #074c42;
-  --step-1-soft: #d9f3ee;
+  --step-1: #095c74;
+  --step-1-hover: #064558;
+  --step-1-soft: #d5f0f8;
   --step-2: #b45309;
   --step-2-hover: #92400e;
   --step-2-soft: #fef0d5;
-  --step-3: #174ea6;
-  --step-3-hover: #103a7d;
-  --step-3-soft: #dceafb;
+  --step-3: #2a39a8;
+  --step-3-hover: #1d2982;
+  --step-3-soft: #dee4fc;
   --accent-coral: #b91c1c;
   --accent-coral-soft: #fee2e2;
-  --shadow-sm: 0 1px 4px rgba(10, 16, 23, 0.1);
-  --shadow-md: 0 4px 16px rgba(10, 16, 23, 0.12);
+  --shadow-sm: 0 1px 4px rgba(10, 16, 26, 0.1);
+  --shadow-md: 0 4px 16px rgba(10, 16, 26, 0.12);
 }
 
 *,
@@ -149,8 +149,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg-page);
-  background-image: radial-gradient(circle at 10% 8%, rgba(27, 122, 110, 0.05) 0%, transparent 40%),
-                    radial-gradient(circle at 90% 10%, rgba(37, 99, 168, 0.05) 0%, transparent 40%);
+  background-image: radial-gradient(circle at 10% 8%, rgba(14, 116, 144, 0.05) 0%, transparent 40%),
+                    radial-gradient(circle at 90% 10%, rgba(59, 76, 192, 0.05) 0%, transparent 40%);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -223,11 +223,11 @@ button {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: var(--step-1);
+  background: linear-gradient(135deg, var(--step-1) 0%, var(--step-3) 100%);
   color: #ffffff;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(27, 122, 110, 0.25);
+  box-shadow: 0 4px 12px rgba(14, 116, 144, 0.25);
   flex-shrink: 0;
 }
 
@@ -362,7 +362,7 @@ button {
   padding: 10px 16px;
   border-radius: var(--radius-md);
   background: var(--step-1-soft);
-  border: 1px solid rgba(27, 122, 110, 0.24);
+  border: 1px solid rgba(14, 116, 144, 0.24);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -378,7 +378,7 @@ button {
 
 .flow-cue-bar[data-stage="3"] {
   background: var(--step-3-soft);
-  border-color: rgba(37, 99, 168, 0.28);
+  border-color: rgba(59, 76, 192, 0.28);
 }
 
 .flow-cue-status {
@@ -470,7 +470,7 @@ button {
 }
 
 .panel-prompt.is-focus-stage {
-  box-shadow: 0 10px 30px rgba(37, 99, 168, 0.14);
+  box-shadow: 0 10px 30px rgba(59, 76, 192, 0.14);
 }
 
 .panel-header {
@@ -563,7 +563,7 @@ button {
 .btn-primary {
   background: var(--accent-teal);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(27, 122, 110, 0.22);
+  box-shadow: 0 3px 10px rgba(14, 116, 144, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -1047,7 +1047,7 @@ button {
 .crop-box {
   position: absolute;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 9999px rgba(20, 28, 34, 0.56), inset 0 0 0 1px rgba(27, 122, 110, 0.85);
+  box-shadow: 0 0 0 9999px rgba(20, 28, 34, 0.56), inset 0 0 0 1px rgba(14, 116, 144, 0.85);
   pointer-events: auto;
   cursor: move;
   touch-action: none;
@@ -1242,7 +1242,7 @@ button {
 .text-input:focus {
   outline: none;
   border-color: var(--accent-teal);
-  box-shadow: 0 0 0 3px rgba(27, 122, 110, 0.14);
+  box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.14);
 }
 
 .quick-tags {
@@ -1371,7 +1371,7 @@ button {
 .inquiry-textarea:focus {
   outline: none;
   border-color: var(--step-3);
-  box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.14);
+  box-shadow: 0 0 0 3px rgba(59, 76, 192, 0.14);
 }
 
 .inquiry-textarea.is-confused:focus {
@@ -1457,7 +1457,7 @@ button {
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--step-3-soft);
-  border: 1px solid rgba(37, 99, 168, 0.22);
+  border: 1px solid rgba(59, 76, 192, 0.22);
 }
 
 .rescue-head {
@@ -1480,7 +1480,7 @@ button {
 .rescue-chip {
   padding: 5px 10px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(37, 99, 168, 0.28);
+  border: 1px solid rgba(59, 76, 192, 0.28);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-size: 0.77rem;
@@ -1849,7 +1849,7 @@ button {
   border: 1px solid var(--border-soft);
 }
 
-.manual-card > strong {
+.manual-card strong {
   display: block;
   margin-bottom: 4px;
   font-size: 0.88rem;
@@ -1867,7 +1867,7 @@ button {
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--accent-teal-soft);
-  border: 1px solid rgba(27, 122, 110, 0.25);
+  border: 1px solid rgba(14, 116, 144, 0.25);
   font-size: 0.84rem;
   color: #134e47;
   margin-top: 10px;
@@ -2063,7 +2063,7 @@ button {
   border-color: var(--step-1);
   background: var(--step-1);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(27, 122, 110, 0.24);
+  box-shadow: 0 2px 8px rgba(14, 116, 144, 0.24);
 }
 
 .zhuyin-toggle-badge {
@@ -2664,7 +2664,7 @@ html[data-zhuyin="on"] .speak-pill-btn {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1.5px solid rgba(27, 122, 110, 0.28);
+  border: 1.5px solid rgba(14, 116, 144, 0.28);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
   flex-shrink: 0;
@@ -2936,10 +2936,10 @@ html[data-zhuyin="on"] .speak-pill-btn {
 
 @keyframes nextActionPulse {
   0%, 100% {
-    box-shadow: 0 2px 10px rgba(37, 99, 168, 0.16), 0 0 0 0 rgba(27, 122, 110, 0.28);
+    box-shadow: 0 2px 10px rgba(59, 76, 192, 0.16), 0 0 0 0 rgba(14, 116, 144, 0.28);
   }
   50% {
-    box-shadow: 0 6px 18px rgba(37, 99, 168, 0.26), 0 0 0 6px rgba(27, 122, 110, 0);
+    box-shadow: 0 6px 18px rgba(59, 76, 192, 0.26), 0 0 0 6px rgba(14, 116, 144, 0);
   }
 }
 
@@ -3027,7 +3027,7 @@ html[data-grade="highschool"] .btn.is-next-focus {
   gap: 4px;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(27, 122, 110, 0.32);
+  border: 1.5px solid rgba(14, 116, 144, 0.32);
   background: var(--bg-surface);
   color: var(--step-1);
   font-size: 0.74rem;
@@ -3136,8 +3136,8 @@ html[data-theme="mint"] .math-words-trigger-btn {
   margin-top: 10px;
   padding: 9px 11px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(27, 122, 110, 0.28);
-  background: rgba(27, 122, 110, 0.06);
+  border: 1px solid rgba(14, 116, 144, 0.28);
+  background: rgba(14, 116, 144, 0.06);
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -3170,7 +3170,7 @@ html[data-theme="mint"] .math-words-trigger-btn {
   gap: 5px;
   padding: 5px 10px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(27, 122, 110, 0.36);
+  border: 1.5px solid rgba(14, 116, 144, 0.36);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-size: 0.77rem;
@@ -3195,7 +3195,7 @@ html[data-theme="mint"] .math-words-trigger-btn {
   font-size: 0.69rem;
   padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: rgba(27, 122, 110, 0.14);
+  background: rgba(14, 116, 144, 0.14);
   color: var(--step-1);
 }
 
@@ -3357,7 +3357,7 @@ html[data-theme="mint"] .math-words-iframe-wrap {
   flex-wrap: wrap;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(90deg, rgba(27, 122, 110, 0.08), rgba(36, 94, 168, 0.08));
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.08), rgba(59, 76, 192, 0.08));
   font-size: 0.77rem;
 }
 
@@ -3388,7 +3388,7 @@ html[data-theme="mint"] .math-words-ladder-bar {
   gap: 4px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(27, 122, 110, 0.34);
+  border: 1.5px solid rgba(14, 116, 144, 0.34);
   background: var(--bg-surface);
   color: var(--step-1);
   font-size: 0.74rem;

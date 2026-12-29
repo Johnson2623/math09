@@ -1,119 +1,122 @@
 /* ==========================================================================
-   國小全科圖解小幫手 — All-Subject Image Editor & Visual Tutor Prompt Engine
+   國中全科圖解小幫手 — All-Subject Image Editor & Visual Tutor Prompt Engine
    Pure client-side JavaScript (GitHub Pages ready, zero backend dependencies)
+   支援國中 7–9 年級全科，並完整保留「高三(含)以下各科」國小至高中全學段模式
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'elem_all_subject_tutor_prefs_v2';
+  const STORAGE_KEY = 'jh_all_subject_tutor_prefs_v1';
   const MAX_CANVAS_SIDE = 1600;
   const MAX_HISTORY = 15;
 
   // --------------------------------------------------------------------------
-  // Elementary Subject Catalog (Taiwan Curriculum)
+  // Junior High Subject Catalog (Taiwan 108 Curriculum, Grade 7–9 + K–12)
   // --------------------------------------------------------------------------
   const SUBJECT_CATALOG = {
     auto: {
       name: '全科（由 AI 自動判斷）',
       fileTag: '全科',
-      roleLabel: '國小全科視覺化互動家教老師',
+      roleLabel: '國中全科視覺化互動家教老師',
       visualToolkit: [
-        '• 若辨識為【數學】：動態線段圖、積木方格、分數切餅、幾何切割平移旋轉或數線移動動畫。',
-        '• 若辨識為【自然科學】：互動科學實驗模擬動畫（電路開關與電流流動、光線反射折射、植物生長、日月星運行、力的方向箭頭）。',
-        '• 若辨識為【國語】：字形部首拆解動畫、故事情境分鏡圖、重點句螢光筆高亮與心智圖。',
-        '• 若辨識為【英語】：生活情境插畫卡片、單字音節拆解動畫、句型積木拖曳重組動畫。',
-        '• 若辨識為【社會】：互動台灣／世界地圖標註、歷史事件時間軸動畫、因果關係流程圖。',
-        '• 若辨識為【生活／健體／綜合】：生活情境步驟漫畫、互動分類配對與安全觀察動畫。',
+        '• 若辨識為【數學】：動態直角坐標與函數圖形、幾何輔助線與全等／相似平移旋轉、代數天平與面積拼塊（因式分解／乘法公式）、數列與機率樹狀圖。',
+        '• 若辨識為【自然（生物／理化／地科）】：互動實驗模擬動畫（歐姆定律串並聯電路與電流粒子、力圖與牛頓運動軌跡、透鏡光路折射、化學反應粒子平衡與酸鹼中和、遺傳棋盤方格、板塊與日月蝕運行）。',
+        '• 若辨識為【國文】：文言文／白話文關鍵句逐句高亮與語譯對照、修辭結構圖、論點脈絡心智圖與字音字形拆解動畫。',
+        '• 若辨識為【英文】：長難句主詞／動詞／子句色塊拆解動畫、文法時態與被動語態時間軸、克漏字語意線索高亮與閱讀推論圖卡。',
+        '• 若辨識為【社會（歷史／地理／公民）】：互動地圖與氣候洋流地形標註、朝代與世界史因果時間軸、公民法律流程與經濟供需曲線圖。',
+        '• 若辨識為【資訊科技／綜合】：演算法步驟與流程圖視覺化、變數追蹤表、資料結構動態模擬與生活科技系統圖解。',
       ].join('\n'),
       topics: [
         { value: 'auto', label: 'AI 看圖自動判斷（推薦）' },
-        { value: 'choice', label: '選擇／是非題（刪去法引導）' },
-        { value: 'fill', label: '填空／配合題（線索提示）' },
-        { value: 'open', label: '應用／問答題（分步推理）' },
+        { value: 'choice', label: '單選／題組選擇題（刪去法與線索比對）' },
+        { value: 'fill', label: '計算／填空題（分步列式與化簡）' },
+        { value: 'open', label: '會考素養／非選證明題（架構拆解）' },
       ],
     },
     math: {
       name: '數學',
       fileTag: '數學',
-      roleLabel: '國小數學視覺化互動家教老師',
+      roleLabel: '國中數學視覺化互動家教老師',
       visualToolkit:
-        '請依題目選用最適合的數學動態圖解：動態線段圖（Bar Model）、積木方格合併拆解、分數切披薩／長條等分動畫、幾何輔助線與平移旋轉拼接動畫、或速率動態時間軸。',
+        '請依題目選用最適合的國中數學動態圖解：等量公理天平與代數拼塊（乘法公式／因式分解）、動態直角坐標與一次／二次函數圖形、幾何輔助線與全等／相似／圓心角圓周角動態演示、或數列與機率統計圖表。',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'word', label: '文字應用題（線段圖動畫）' },
-        { value: 'fraction', label: '分數與小數（切塊與數線）' },
-        { value: 'geometry', label: '幾何面積周長（平移拆解）' },
-        { value: 'rate', label: '時間速率比例（動態時間軸）' },
-        { value: 'calc', label: '四則計算規律（拆解湊整）' },
+        { value: 'algebra', label: '方程式、不等式與多項式（天平與代數拼塊）' },
+        { value: 'function', label: '直角坐標與線型／二次函數（動態坐標圖）' },
+        { value: 'geometry', label: '三角形、四邊形、相似與圓（輔助線動態演示）' },
+        { value: 'ratio', label: '比例、數列級數與機率統計（數線與樹狀圖）' },
+        { value: 'cap', label: '會考素養與非選應用題（分步推理與列式）' },
       ],
     },
     chinese: {
-      name: '國語',
-      fileTag: '國語',
-      roleLabel: '國小國語視覺化互動家教老師',
+      name: '國文',
+      fileTag: '國文',
+      roleLabel: '國中國文視覺化互動家教老師',
       visualToolkit:
-        '請優先使用國語視覺圖解與動畫：漢字部首／部件拆解合併動畫、文章關鍵句螢光筆高亮動畫、故事分鏡情境插圖、成語典故小動畫或閱讀心智圖（人物／時間／地點／起因經過結果）。',
+        '請優先使用國文視覺圖解與動畫：文言文／白話文關鍵句與主詞省略逐句高亮對照、實詞虛詞詞性圖卡、修辭與句式結構拆解、文章論點與段旨心智圖、或古詩詞意境分鏡圖。',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'reading', label: '閱讀理解與文章大意（心智圖高亮）' },
-        { value: 'vocab', label: '字音字形與部首（拆解動畫）' },
-        { value: 'idiom', label: '成語、修辭與造句（情境插圖）' },
-        { value: 'writing', label: '短文與作文構思（步驟心智圖）' },
+        { value: 'classical', label: '文言文與古詩詞賞析（逐句高亮語譯對照）' },
+        { value: 'reading', label: '白話閱讀與會考長文（論點脈絡心智圖）' },
+        { value: 'idiom', label: '字音字形、成語與修辭（對比圖卡動畫）' },
+        { value: 'writing', label: '語法邏輯與作文構思（起承轉合架構圖）' },
       ],
     },
     english: {
-      name: '英語',
-      fileTag: '英語',
-      roleLabel: '國小英語視覺化互動家教老師',
+      name: '英文',
+      fileTag: '英文',
+      roleLabel: '國中英文視覺化互動家教老師',
       visualToolkit:
-        '請優先使用英語互動視覺教材：生活情境插畫與對話泡泡動畫、單字音節與自然發音（Phonics）色塊拆解動畫、句型積木（主詞＋動詞＋受詞）可點擊重組動畫，並附簡單中文提示。',
+        '請優先使用英文互動視覺教材：英文時態（現在完成式／過去進行式／被動語態）動態時間軸、主詞／動詞／受詞／關係子句色塊積木拆解動畫、克漏字上下文語意線索箭頭高亮，並附清楚中文觀念提示。',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'vocab', label: '單字與自然發音（情境圖卡）' },
-        { value: 'grammar', label: '句型與文法填空（句型積木動畫）' },
-        { value: 'dialogue', label: '生活對話選擇（角色泡泡動畫）' },
-        { value: 'reading', label: '英文短文閱讀（關鍵字對照圖）' },
+        { value: 'grammar', label: '時態、語態與子句文法（時間軸與結構積木）' },
+        { value: 'cloze', label: '克漏字與單字片語（上下文線索高亮）' },
+        { value: 'reading', label: '會考閱讀測驗與長難句（子句色塊拆解）' },
+        { value: 'dialogue', label: '生活對話與圖表題（情境線索對照）' },
       ],
     },
     science: {
-      name: '自然科學',
+      name: '自然（生物／理化／地科）',
       fileTag: '自然',
-      roleLabel: '國小自然科學視覺化互動家教老師',
+      roleLabel: '國中自然（生物・理化・地科）視覺化互動家教老師',
       visualToolkit:
-        '請優先使用互動科學實驗動畫：例如可切換開關的電路與電流粒子動畫、光線反射折射路徑、磁鐵N/S極吸引排斥動畫、植物構造放大圖、水循環或日月運行軌道動畫，讓我「看到科學原理動起來」！',
+        '請優先使用互動科學實驗與原理模擬動畫：例如可調電阻與開關的串並聯電路電流粒子動畫、受力分析向量與 v-t / x-t 運動圖、凸凹透鏡光路成像、化學反應原子重排與莫耳數／酸鹼粒子模擬、遺傳棋盤方格或板塊／鋒面／月相軌道動畫！',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'circuit', label: '電路、磁鐵與力（互動模擬動畫）' },
-        { value: 'nature', label: '動植物與生態（構造放大動畫）' },
-        { value: 'earth', label: '天氣、星空與地科（運行軌跡動畫）' },
-        { value: 'experiment', label: '實驗步驟與變因（對照組動畫）' },
+        { value: 'physics', label: '理化－物理（力學、運動、光學、電與磁模擬）' },
+        { value: 'chemistry', label: '理化－化學（粒子反應、莫耳濃度、酸鹼氧化還原）' },
+        { value: 'biology', label: '生物（細胞構造、遺傳基因、生理系統與生態）' },
+        { value: 'earth', label: '地球科學（板塊地震、天氣鋒面、天文日月蝕）' },
+        { value: 'experiment', label: '實驗變因與圖表判讀（控制變因對照動畫）' },
       ],
     },
     social: {
-      name: '社會',
+      name: '社會（歷／地／公）',
       fileTag: '社會',
-      roleLabel: '國小社會視覺化互動家教老師',
+      roleLabel: '國中社會（歷史・地理・公民）視覺化互動家教老師',
       visualToolkit:
-        '請優先使用社會科視覺圖解與動畫：互動式台灣／家鄉地圖亮點標記、歷史事件互動時間軸動畫、產業與地理氣候對照圖、公民生活因果關係流程圖。',
+        '請優先使用社會科視覺圖解與動畫：互動地圖與氣候／洋流／地形／經緯度標註、台灣史／中國史／世界史動態因果時間軸、公民權責法律流程圖或經濟供需曲線與機會成本視覺圖表。',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'geography', label: '地理與地圖判讀（互動地圖標記）' },
-        { value: 'history', label: '歷史故事與演變（動態時間軸）' },
-        { value: 'civics', label: '公民、文化與生活（情境流程圖）' },
+        { value: 'geography', label: '地理與地圖圖表判讀（氣候地形互動地圖）' },
+        { value: 'history', label: '歷史事件與因果比較（動態歷史時間軸）' },
+        { value: 'civics', label: '公民、法律與經濟（制度流程與供需曲線）' },
+        { value: 'integrated', label: '會考跨科整合素養題（線索交叉比對圖）' },
       ],
     },
     life: {
-      name: '生活／綜合／健體',
-      fileTag: '生活',
-      roleLabel: '國小生活與綜合課程視覺化互動老師',
+      name: '資訊科技／綜合',
+      fileTag: '資訊',
+      roleLabel: '國中資訊科技與綜合領域視覺化互動老師',
       visualToolkit:
-        '請優先使用活潑易懂的生活情境步驟插圖、互動分類小遊戲動畫、日常觀察比較表與安全／健康觀念圖卡。',
+        '請優先使用演算法與邏輯流程動畫：程式變數追蹤表、條件判斷與迴圈執行步驟高亮、排序／搜尋演算法視覺化、二進位換算圖解或生活科技機構運作動畫。',
       topics: [
         { value: 'auto', label: '由 AI 看圖自動判斷題型（推薦）' },
-        { value: 'daily', label: '生活觀察與常識（情境步驟圖）' },
-        { value: 'health', label: '健康安全與體育（動作圖解動畫）' },
-        { value: 'art', label: '藝文與綜合活動（視覺引導圖卡）' },
+        { value: 'coding', label: '程式設計與流程圖（變數與迴圈步驟追蹤）' },
+        { value: 'algo', label: '演算法、資料表示與二進位（視覺化動畫）' },
+        { value: 'tech', label: '生活科技、資訊安全與綜合素養（結構圖解）' },
       ],
     },
   };
@@ -176,7 +179,7 @@
     promptConfig: {
       subject: 'auto',
       aiTarget: 'gemini',
-      grade: 'mid',
+      grade: 'g8',
       topic: 'auto',
       guidance: 'strict',
       animMode: 'steplock',
@@ -371,29 +374,21 @@
     toast: document.getElementById('toast'),
   };
 
-  const THEME_STORAGE_KEY = 'elem_tutor_color_theme_v1';
-  const ZHUYIN_STORAGE_KEY = 'elem_tutor_zhuyin_ui_v1';
-  const SIMPLE_STORAGE_KEY = 'elem_tutor_simple_mode_v1';
-  const AUTO_CUE_STORAGE_KEY = 'elem_tutor_auto_voice_cues_v1';
-  const NOTEBOOK_FALLBACK_KEY = 'elem_tutor_mistakes_fallback_v1';
+  const THEME_STORAGE_KEY = 'jh_tutor_color_theme_v1';
+  const ZHUYIN_STORAGE_KEY = 'jh_tutor_zhuyin_ui_v1';
+  const SIMPLE_STORAGE_KEY = 'jh_tutor_simple_mode_v1';
+  const AUTO_CUE_STORAGE_KEY = 'jh_tutor_auto_voice_cues_v1';
+  const NOTEBOOK_FALLBACK_KEY = 'jh_tutor_mistakes_fallback_v1';
 
-  // Embedded Gemini 3.8 Flash TTS ("溫柔親切的大姊姊") Pre-Generated Studio MP3 Pack (31 clips)
+  // Reusable pre-generated MP3 guides (Junior High welcome/samples use live zh-TW speechSynthesis
+  // so spoken text always matches Junior High content; regenerate MP3s anytime via scripts/generate_voices.mjs)
   const VOICE_CLIPS = {
-    welcome: 'audio/welcome.mp3',
     stage_1: 'audio/stage_1.mp3',
     stage_2: 'audio/stage_2.mp3',
     stage_3: 'audio/stage_3.mp3',
     manual_quick: 'audio/manual_quick.mp3',
     manual_editor: 'audio/manual_editor.mp3',
     manual_anim: 'audio/manual_anim.mp3',
-    manual_faq: 'audio/manual_faq.mp3',
-    sample_low_math: 'audio/sample_low_math.mp3',
-    sample_low_life: 'audio/sample_low_life.mp3',
-    sample_math: 'audio/sample_math.mp3',
-    sample_science: 'audio/sample_science.mp3',
-    sample_chinese: 'audio/sample_chinese.mp3',
-    sample_english: 'audio/sample_english.mp3',
-    cue_simple_on: 'audio/cue_simple_on.mp3',
     cue_crop_done: 'audio/cue_crop_done.mp3',
     cue_saved_mistake: 'audio/cue_saved_mistake.mp3',
     cue_mastered_star: 'audio/cue_mastered_star.mp3',
@@ -410,9 +405,19 @@
     tool_highlight: 'audio/tool_highlight.mp3',
     tool_mask: 'audio/tool_mask.mp3',
   };
+
+  const SAMPLE_VOICE_TEXTS = {
+    math_algebra: '這是一題國中七年級數學二元一次聯立方程式應用題：園遊會販售珍奶每杯 45 元、鬆餅每份 35 元。全班一共買了 18 份，總共花了 710 元。請問珍奶買了幾杯？鬆餅買了幾份？',
+    math_geo: '這是一題國中九年級數學相似三角形與畢氏定理題：在直角三角形 ABC 中，角 C 等於 90 度，線段 DE 平行於線段 BC，已知 AD 等於 6 公分、DB 等於 4 公分、BC 等於 15 公分，請問線段 DE 的長度是多少？如果 AC 等於 12 公分，斜邊 AB 的長度又是多少？',
+    science_physics: '這是一題國中八年級理化歐姆定律與電路題：電池電壓為 12 伏特，兩電阻 R1 等於 4 歐姆、R2 等於 6 歐姆，分別接成甲圖串聯電路與乙圖並聯電路。請問甲、乙兩電路的總電阻分別是多少？流經電池的總電流比為多少？',
+    science_bio: '這是一題國中七年級生物孟德爾遺傳題：豌豆高莖基因大 T 對矮莖基因小 t 為顯性。將兩株基因型皆為大 T 小 t 的高莖豌豆互相雜交，請用棋盤方格分析子代的基因型比例與高莖、矮莖的表現型比例。',
+    chinese: '這是一題國中八年級國文文言文閱讀題：楚人有涉江者，其劍自舟中墜於水，遽契其舟，曰：是吾劍之所從墜。舟止，從其所契者入水求之。舟已行矣，而劍不行，求劍若此，不亦惑乎？請問文中「遽契其舟」的「契」字是什麼意思？這則寓言主要諷刺哪一種思考盲點？',
+    english: '這是一題國中九年級英文會考文法模擬題：第一題，Kevin has lived in Taipei blank he was ten years old，選項有 A for、B since、C during、D until。第二題，The science book blank I borrowed from the library is very interesting，選項有 A who、B where、C which、D what。',
+  };
+
   const THEME_LABELS = {
-    warm: '☀️ 溫暖紙本模式',
-    mint: '🌿 護眼薄荷模式',
+    warm: '📘 學院藍白模式',
+    mint: '🌿 護眼青瓷模式',
     contrast: '👁️ 高對比清晰模式',
   };
 
@@ -493,8 +498,8 @@
     if (notify) {
       showToast(
         state.zhuyinUiEnabled
-          ? '已開啟「國小一、二年級課本式字右直排注音」'
-          : '已關閉介面注音（可隨時再點上方「ㄅㄆㄇ 課本注音」開啟）'
+          ? '已開啟「字右直排注音模式」（適合搭配國小題目或閱讀輔助）'
+          : '已關閉介面注音（可隨時再點上方「ㄅㄆㄇ 注音」開啟）'
       );
     }
   }
@@ -505,7 +510,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Upgrade 1: Low-Grade Simple Focus Mode & UI Read-Aloud TTS (zh-TW)
+  // Upgrade 1: Simple Focus Mode & UI Read-Aloud TTS (zh-TW)
   // --------------------------------------------------------------------------
   function applySimpleMode(enabled, notify = false) {
     state.simpleMode = !!enabled;
@@ -520,21 +525,21 @@
       dom.toggleSimpleModeBtn.setAttribute('aria-expanded', String(!state.simpleMode));
       setUiText(
         dom.toggleSimpleModeBtn,
-        state.simpleMode ? '⚙️ 展開進階設定' : '🧸 切換簡易模式'
+        state.simpleMode ? '⚙️ 展開進階設定' : '🎯 切換極簡模式'
       );
     }
     if (dom.simpleModeTitle) {
       setUiText(
         dom.simpleModeTitle,
-        state.simpleMode ? '🧸 已開啟：低年級專注簡易模式' : '🧸 低年級專注簡易模式'
+        state.simpleMode ? '🎯 已開啟：極簡專注模式' : '🎯 極簡專注模式'
       );
     }
     if (dom.simpleModeDesc) {
       setUiText(
         dom.simpleModeDesc,
         state.simpleMode
-          ? '已自動套用最佳防暴雷、課本注音、語音朗讀與知識急救站！小朋友直接往下按複製即可'
-          : '收合進階選項，只留大按鈕讓小朋友獨立操作'
+          ? '已套用最佳防暴雷 Canvas 動畫與知識急救站設定，直接往下複製前往 Gemini 即可'
+          : '收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕'
       );
     }
     try {
@@ -545,7 +550,7 @@
     if (notify) {
       showToast(
         state.simpleMode
-          ? '🧸 已切換低年級專注簡易模式（進階選項已收合，家長可隨時展開）'
+          ? '🎯 已切換極簡專注模式（進階選項已收合，隨時可展開）'
           : '⚙️ 已展開完整進階設定'
       );
     }
@@ -650,7 +655,7 @@
     setVoicePlayingVisual(false);
     if (dom.flowSpeakBtn) {
       dom.flowSpeakBtn.classList.remove('is-speaking');
-      setUiText(dom.flowSpeakBtn, '🔊 大姊姊念給我聽');
+      setUiText(dom.flowSpeakBtn, '🔊 步驟語音導覽');
     }
     if (dom.welcomeVoiceBtn) {
       dom.welcomeVoiceBtn.classList.remove('is-speaking');
@@ -662,7 +667,7 @@
     }
     if (dom.readSampleBtn) {
       dom.readSampleBtn.classList.remove('is-speaking');
-      setUiText(dom.readSampleBtn, '🔊 聽大姊姊讀題');
+      setUiText(dom.readSampleBtn, '🔊 語音讀題');
     }
     document.querySelectorAll('[data-voice-clip]').forEach((btn) => {
       btn.classList.remove('is-speaking');
@@ -858,9 +863,9 @@
   }
 
   const STAGE_GUIDANCE = {
-    1: '步驟 1（綠色）：請選擇科目（或保持 AI 自動判斷）並上傳／拍下題目圖片',
-    2: '步驟 2（橘色）：裁切題目或用白筆遮答案後，點橘色「下載整理好的題目圖」',
-    3: '步驟 3（藍色）：太棒了！點藍色內定按鈕「複製並前往 Gemini ↗」，貼上圖片與指令開始學習',
+    1: '步驟 1（深海青）：請選擇科目（或保持 AI 自動判斷）並上傳／拍下題目圖片',
+    2: '步驟 2（琥珀橘）：裁切題目或用白筆遮答案後，點橘色「下載整理好的題目圖」',
+    3: '步驟 3（學院靛藍）：準備完成！點靛藍色內定按鈕「複製並前往 Gemini ↗」，貼上圖片與指令開始學習',
   };
 
   function updateStepper(stage) {
@@ -1004,7 +1009,7 @@
       state.activeSampleKind = sampleKind;
       if (dom.nextCropBar) dom.nextCropBar.classList.add('is-hidden');
       if (dom.readSampleBtn) {
-        const hasAudio = !!(sampleKind && VOICE_CLIPS[`sample_${sampleKind}`]);
+        const hasAudio = !!(sampleKind && (VOICE_CLIPS[`sample_${sampleKind}`] || SAMPLE_VOICE_TEXTS[sampleKind]));
         dom.readSampleBtn.classList.toggle('is-hidden', !hasAudio);
       }
       resetFiltersState(false);
@@ -1038,18 +1043,18 @@
     reader.readAsDataURL(file);
   }
 
-  // Dynamically draw realistic Taiwanese elementary multi-subject worksheets
+  // Dynamically draw realistic Taiwanese Junior High (7-9) multi-subject exam worksheets
   function generateSampleProblem(kind) {
     const c = document.createElement('canvas');
     c.width = 960;
     c.height = 680;
     const ctx = c.getContext('2d');
 
-    ctx.fillStyle = '#f8f5ee';
+    ctx.fillStyle = '#eef3fa';
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(42, 36, c.width - 84, c.height - 72);
-    ctx.strokeStyle = '#d9d2c2';
+    ctx.strokeStyle = '#c9d6e8';
     ctx.lineWidth = 2;
     ctx.strokeRect(42, 36, c.width - 84, c.height - 72);
 
@@ -1069,250 +1074,266 @@
       }
     };
 
-    if (kind === 'low_math') {
-      drawLine('國小一年級數學練習單 — 加減與分糖果', 74, 96, 24, '700', '#2c3e50', true);
-      ctx.strokeStyle = '#e6dfd0';
+    if (kind === 'math_algebra') {
+      drawLine('國中七年級數學段考練習 — 二元一次聯立方程式應用', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
       ctx.moveTo(74, 118);
       ctx.lineTo(886, 118);
       ctx.stroke();
 
-      drawLine('第 1 題：', 74, 180, 24, '700', '#1f2933', true);
-      drawLine('小花原來有 8 顆草莓糖果，爸爸又給她 5 顆。', 96, 244, 22, '500', '#1f2933', true);
-      drawLine('(1) 小花現在一共有幾顆糖果？', 112, 318, 22, '600', '#1f2933', true);
-      drawLine('(2) 分給弟弟 4 顆後，還剩下幾顆糖果？', 112, 386, 22, '600', '#1f2933', true);
+      drawLine('第 1 題（應用題）：', 74, 174, 23, '700', '#141f33');
+      drawLine('校慶園遊會上，班級攤位販售「珍珠奶茶」每杯 45 元、「鬆餅」每份 35 元。', 92, 226, 20, '500', '#1e293b');
+      drawLine('小宇幫社團一共購買了 18 份餐點，結帳時總共付了 710 元。', 92, 272, 20, '500', '#1e293b');
 
-      // Cute candy visuals
-      const drawCandy = (cx, cy, fill) => {
-        ctx.save();
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = '#6b4f4f';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx - 28, cy - 10);
-        ctx.lineTo(cx - 15, cy);
-        ctx.lineTo(cx - 28, cy + 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(cx + 28, cy - 10);
-        ctx.lineTo(cx + 15, cy);
-        ctx.lineTo(cx + 28, cy + 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      };
-      for (let i = 0; i < 8; i += 1) {
-        drawCandy(150 + i * 74, 480, '#ff8fa3');
-      }
-      for (let i = 0; i < 5; i += 1) {
-        drawCandy(150 + i * 74, 548, '#ffd166');
-      }
-      drawLine('（原來 8 顆 ＋ 爸爸給 5 顆）', 525, 558, 18, '500', '#76848f', true);
+      // Neat visual summary table
+      ctx.fillStyle = '#f3f6fb';
+      ctx.fillRect(110, 312, 740, 126);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(110, 312, 740, 126);
+      ctx.beginPath();
+      ctx.moveTo(110, 354); ctx.lineTo(850, 354);
+      ctx.moveTo(110, 396); ctx.lineTo(850, 396);
+      ctx.moveTo(330, 312); ctx.lineTo(330, 438);
+      ctx.moveTo(580, 312); ctx.lineTo(580, 438);
+      ctx.stroke();
 
-      state.promptConfig.grade = 'low';
+      drawLine('品項', 190, 340, 19, '700', '#3b4cc0');
+      drawLine('單價（元）', 405, 340, 19, '700', '#3b4cc0');
+      drawLine('購買數量（份）', 645, 340, 19, '700', '#3b4cc0');
+
+      drawLine('珍珠奶茶', 175, 382, 19, '500', '#1e293b');
+      drawLine('45 元 / 杯', 408, 382, 19, '500', '#1e293b');
+      drawLine('x 杯', 690, 382, 19, '700', '#c86b0d');
+
+      drawLine('格子鬆餅', 175, 424, 19, '500', '#1e293b');
+      drawLine('35 元 / 份', 408, 424, 19, '500', '#1e293b');
+      drawLine('y 份', 690, 424, 19, '700', '#c86b0d');
+
+      drawLine('(1) 請依題意列出 x 與 y 的二元一次聯立方程式。', 92, 496, 21, '600', '#141f33');
+      drawLine('(2) 請問小宇分別買了幾杯珍珠奶茶與幾份鬆餅？', 92, 548, 21, '600', '#141f33');
+      drawLine('（旁邊題目：第 2 題　解聯立方程式 2x + 3y = 13，x - y = 1）', 74, 608, 17, '400', '#7c8ba1');
+
+      state.promptConfig.grade = 'g7';
       state.promptConfig.subject = 'math';
-      state.promptConfig.voiceReadAloud = true;
-      state.promptConfig.zhuyinPrompt = true;
-      if (!state.zhuyinUiEnabled) applyZhuyinUi(true, false);
-      applySimpleMode(true, false);
-      loadImageFromSource(c.toDataURL('image/png'), '低年級數學注音範例（已自動開啟課本注音與語音朗讀）', 'low_math');
-    } else if (kind === 'low_life') {
-      drawLine('國小二年級生活課程 — 小豆子發芽觀察', 74, 96, 24, '700', '#2c3e50', true);
-      ctx.strokeStyle = '#e6dfd0';
+      loadImageFromSource(c.toDataURL('image/png'), '國一數學範例：二元一次聯立應用', 'math_algebra');
+    } else if (kind === 'math_geo') {
+      drawLine('國中九年級數學會考練習 — 相似三角形與畢氏定理', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
       ctx.moveTo(74, 118);
       ctx.lineTo(886, 118);
       ctx.stroke();
 
-      drawLine('小明把綠豆放進溼棉花裡，每天澆水、曬太陽，', 74, 182, 22, '500', '#1f2933', true);
-      drawLine('過了幾天，小豆子長出嫩綠的小芽。', 74, 242, 22, '500', '#1f2933', true);
+      drawLine('如右圖，在直角 △ABC 中，∠C = 90°，', 74, 180, 21, '500', '#1e293b');
+      drawLine('已知 DE // BC，且 AD = 6 cm、DB = 4 cm、', 74, 230, 21, '500', '#1e293b');
+      drawLine('BC = 15 cm、AC = 12 cm。', 74, 280, 21, '500', '#1e293b');
 
-      // Cute sprout progression diagram
-      // Cup 1: Seed
-      ctx.strokeStyle = '#5c7a6b';
-      ctx.lineWidth = 2.5;
-      ctx.fillStyle = '#f2f7f4';
-      ctx.fillRect(140, 290, 140, 96);
-      ctx.strokeRect(140, 290, 140, 96);
-      ctx.fillStyle = '#6ab04c';
+      drawLine('請問：', 74, 355, 22, '700', '#141f33');
+      drawLine('(1) 線段 DE 的長度為多少公分？', 92, 412, 21, '600', '#141f33');
+      drawLine('(2) △ADE 與 △ABC 的面積比為何？', 92, 468, 21, '600', '#141f33');
+      drawLine('(3) 利用畢氏定理求斜邊 AB 的長度。', 92, 524, 21, '600', '#141f33');
+
+      // Right triangle ABC with parallel line DE // BC
+      const Ax = 620, Ay = 185;
+      const Cx = 620, Cy = 495;
+      const Bx = 860, By = 495;
+      const t = 0.6; // AD / AB = 6 / 10
+      const Ex = Cx, Ey = Ay + (Cy - Ay) * t;
+      const Dx = Ax + (Bx - Ax) * t, Dy = Ay + (By - Ay) * t;
+
+      ctx.fillStyle = '#eaeefc';
       ctx.beginPath();
-      ctx.ellipse(210, 344, 14, 10, 0, 0, Math.PI * 2);
+      ctx.moveTo(Ax, Ay); ctx.lineTo(Dx, Dy); ctx.lineTo(Ex, Ey); ctx.closePath();
       ctx.fill();
-      drawLine('第 1 天', 175, 422, 18, '600', '#2c3e50', true);
 
-      // Arrow 1
-      ctx.fillStyle = '#1b7a6e';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('→', 330, 348);
-
-      // Cup 2: Sprouting
-      ctx.fillStyle = '#f2f7f4';
-      ctx.fillRect(400, 290, 140, 96);
-      ctx.strokeRect(400, 290, 140, 96);
-      ctx.fillStyle = '#6ab04c';
+      ctx.strokeStyle = '#141f33';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(470, 352, 14, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#4e9f3d';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(470, 344);
-      ctx.quadraticCurveTo(468, 315, 488, 306);
+      ctx.moveTo(Ax, Ay); ctx.lineTo(Cx, Cy); ctx.lineTo(Bx, By); ctx.closePath();
       ctx.stroke();
-      drawLine('第 3 天', 435, 422, 18, '600', '#2c3e50', true);
 
-      // Arrow 2
-      ctx.fillStyle = '#1b7a6e';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('→', 590, 348);
+      // Right angle symbol at C
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Cx, Cy - 22, 22, 22);
 
-      // Cup 3: Question mark
-      ctx.strokeStyle = '#d47a12';
-      ctx.lineWidth = 2.5;
-      ctx.fillStyle = '#fff8ee';
-      ctx.fillRect(660, 290, 140, 96);
-      ctx.strokeRect(660, 290, 140, 96);
-      ctx.fillStyle = '#d47a12';
-      ctx.font = 'bold 46px sans-serif';
-      ctx.fillText('?', 718, 355);
-      drawLine('第 7 天', 695, 422, 18, '600', '#d47a12', true);
+      // Parallel segment DE
+      ctx.strokeStyle = '#c86b0d';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(Ex, Ey); ctx.lineTo(Dx, Dy);
+      ctx.stroke();
 
-      drawLine('(1) 小豆子發芽最需要哪兩樣東西？', 84, 502, 22, '600', '#1f2933', true);
-      drawLine('(2) 小芽長大後，接下來會長出什麼？', 84, 562, 22, '600', '#1f2933', true);
+      // Labels
+      ctx.fillStyle = '#141f33';
+      ctx.font = '700 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('A', Ax - 10, Ay - 12);
+      ctx.fillText('C', Cx - 24, Cy + 12);
+      ctx.fillText('B', Bx + 10, By + 10);
+      ctx.fillStyle = '#c86b0d';
+      ctx.fillText('E', Ex - 24, Ey + 7);
+      ctx.fillText('D', Dx + 10, Dy + 4);
 
-      state.promptConfig.grade = 'low';
-      state.promptConfig.subject = 'life';
-      state.promptConfig.voiceReadAloud = true;
-      state.promptConfig.zhuyinPrompt = true;
-      if (!state.zhuyinUiEnabled) applyZhuyinUi(true, false);
-      applySimpleMode(true, false);
-      loadImageFromSource(c.toDataURL('image/png'), '低年級生活注音範例（已自動開啟課本注音與語音朗讀）', 'low_life');
-    } else if (kind === 'math') {
-      drawLine('國小四年級數學練習單 — 分數與加減', 74, 96, 24, '700', '#2c3e50');
-      ctx.strokeStyle = '#e6dfd0';
+      ctx.fillStyle = '#3b4cc0';
+      ctx.font = '700 18px "Noto Sans TC", sans-serif';
+      ctx.fillText('6', (Ax + Dx) / 2 + 12, (Ay + Dy) / 2 - 4);
+      ctx.fillText('4', (Dx + Bx) / 2 + 12, (Dy + By) / 2 - 4);
+      ctx.fillText('15 cm', (Cx + Bx) / 2 - 22, Cy + 30);
+      ctx.fillText('12 cm', Cx - 66, (Ay + Cy) / 2 + 5);
+      ctx.fillStyle = '#c86b0d';
+      ctx.fillText('DE = ?', (Ex + Dx) / 2 - 26, Ey - 10);
+
+      state.promptConfig.grade = 'g9';
+      state.promptConfig.subject = 'math';
+      loadImageFromSource(c.toDataURL('image/png'), '國三數學範例：相似形與畢氏定理', 'math_geo');
+    } else if (kind === 'science_physics') {
+      drawLine('國中八年級理化段考練習 — 歐姆定律與電阻串並聯', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
       ctx.moveTo(74, 118);
       ctx.lineTo(886, 118);
       ctx.stroke();
 
-      drawLine('第 2 題：', 74, 178, 24, '600', '#1f2933');
-      drawLine('一個大披薩平分成 12 片。', 100, 232, 22, '500', '#1f2933');
-      drawLine('小美吃了 5/12 個披薩，弟弟吃了 3/12 個披薩。', 100, 286, 20, '500', '#1f2933');
-      drawLine('(1) 兩個人一共吃了幾個披薩？', 120, 354, 22, '500', '#1f2933');
-      drawLine('(2) 還剩下幾個披薩沒有吃完？', 120, 410, 22, '500', '#1f2933');
+      drawLine('下圖為兩個電源電壓皆為 12V 的理想電路，電阻 R1 = 4Ω、R2 = 6Ω：', 74, 170, 20, '500', '#1e293b');
 
-      const cx = 755;
-      const cy = 485;
-      const r = 90;
-      ctx.strokeStyle = '#6b7b8c';
-      ctx.lineWidth = 2.5;
+      // Circuit A: Series
+      ctx.strokeStyle = '#141f33';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(120, 225, 300, 155);
+      // R1 & R2 boxes
+      ctx.fillStyle = '#e0f3f8';
+      ctx.fillRect(160, 209, 86, 32); ctx.strokeRect(160, 209, 86, 32);
+      ctx.fillRect(290, 209, 86, 32); ctx.strokeRect(290, 209, 86, 32);
+      // Battery
+      ctx.fillStyle = '#fef1e1';
+      ctx.fillRect(225, 364, 90, 32); ctx.strokeRect(225, 364, 90, 32);
+      ctx.fillStyle = '#141f33';
+      ctx.font = '700 17px "Noto Sans TC", sans-serif';
+      ctx.fillText('R1=4Ω', 173, 231);
+      ctx.fillText('R2=6Ω', 303, 231);
+      ctx.fillText('12 V', 252, 386);
+      drawLine('甲電路（串聯）', 202, 434, 19, '700', '#0e7490');
+
+      // Circuit B: Parallel
+      ctx.strokeStyle = '#141f33';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(530, 218, 300, 168);
+      ctx.beginPath(); ctx.moveTo(530, 294); ctx.lineTo(830, 294); ctx.stroke();
+      ctx.fillStyle = '#e0f3f8';
+      ctx.fillRect(635, 202, 90, 32); ctx.strokeRect(635, 202, 90, 32);
+      ctx.fillRect(635, 278, 90, 32); ctx.strokeRect(635, 278, 90, 32);
+      ctx.fillStyle = '#fef1e1';
+      ctx.fillRect(635, 370, 90, 32); ctx.strokeRect(635, 370, 90, 32);
+      ctx.fillStyle = '#141f33';
+      ctx.font = '700 17px "Noto Sans TC", sans-serif';
+      ctx.fillText('R1=4Ω', 650, 224);
+      ctx.fillText('R2=6Ω', 650, 300);
+      ctx.fillText('12 V', 662, 392);
+      drawLine('乙電路（並聯）', 612, 434, 19, '700', '#3b4cc0');
+
+      drawLine('請問：(1) 甲、乙兩電路的總電阻分別為多少歐姆（Ω）？', 74, 502, 21, '600', '#141f33');
+      drawLine('　　　(2) 流經甲、乙電池的總電流比 I甲 : I乙 為何？', 74, 554, 21, '600', '#141f33');
+
+      state.promptConfig.grade = 'g8';
+      state.promptConfig.subject = 'science';
+      loadImageFromSource(c.toDataURL('image/png'), '國二理化範例：歐姆定律串並聯', 'science_physics');
+    } else if (kind === 'science_bio') {
+      drawLine('國中七年級生物練習 — 孟德爾遺傳法則與棋盤方格', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.moveTo(74, 118);
+      ctx.lineTo(886, 118);
       ctx.stroke();
-      for (let i = 0; i < 12; i++) {
-        const angle = (i * Math.PI * 2) / 12;
+
+      drawLine('已知豌豆的高莖基因（T）對矮莖基因（t）為顯性。', 74, 174, 21, '500', '#1e293b');
+      drawLine('今將兩株基因型皆為「Tt」的高莖豌豆互相雜交，如下方棋盤方格：', 74, 224, 21, '500', '#1e293b');
+
+      // Punnett square diagram
+      const gx = 290, gy = 264, cell = 76;
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fillRect(gx + cell, gy, cell * 2, cell);
+      ctx.fillRect(gx, gy + cell, cell, cell * 2);
+      ctx.strokeRect(gx, gy, cell * 3, cell * 3);
+      for (let i = 1; i <= 2; i++) {
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+        ctx.moveTo(gx + cell * i, gy); ctx.lineTo(gx + cell * i, gy + cell * 3);
+        ctx.moveTo(gx, gy + cell * i); ctx.lineTo(gx + cell * 3, gy + cell * 3);
         ctx.stroke();
       }
+      ctx.fillStyle = '#141f33';
+      ctx.font = '700 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('配子', gx + 15, gy + 46);
+      ctx.fillStyle = '#15803d';
+      ctx.fillText('T', gx + cell + 30, gy + 46);
+      ctx.fillText('t', gx + cell * 2 + 32, gy + 46);
+      ctx.fillText('T', gx + 30, gy + cell + 46);
+      ctx.fillText('t', gx + 32, gy + cell * 2 + 46);
+      ctx.fillStyle = '#c86b0d';
+      ctx.font = '700 26px "Noto Sans TC", sans-serif';
+      ctx.fillText('?', gx + cell + 30, gy + cell + 48);
+      ctx.fillText('?', gx + cell * 2 + 30, gy + cell + 48);
+      ctx.fillText('?', gx + cell + 30, gy + cell * 2 + 48);
+      ctx.fillText('?', gx + cell * 2 + 30, gy + cell * 2 + 48);
 
-      drawLine('（旁邊題目：第 3 題　把 7/8 減去 2/8 等於多少？）', 74, 595, 18, '400', '#8b95a1');
+      drawLine('(1) 請推論子代的基因型種類與比例（TT : Tt : tt）。', 74, 540, 21, '600', '#141f33');
+      drawLine('(2) 子代出現「矮莖豌豆」的機率為幾分之幾？', 74, 590, 21, '600', '#141f33');
 
-      state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '數學範例（可維持 AI 自動判斷科目）', 'math');
-    } else if (kind === 'science') {
-      drawLine('國小四年級自然科學 — 有趣的電路', 74, 96, 24, '700', '#2c3e50');
-      ctx.strokeStyle = '#e6dfd0';
-      ctx.beginPath();
-      ctx.moveTo(74, 118);
-      ctx.lineTo(886, 118);
-      ctx.stroke();
-
-      drawLine('小明用 1 顆電池和 2 顆小燈泡，接成甲、乙兩種電路：', 74, 174, 20, '500', '#1f2933');
-
-      // Circuit A (Series)
-      ctx.strokeStyle = '#1e2a32';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(130, 235, 280, 150);
-      ctx.fillStyle = '#fff9db';
-      ctx.beginPath(); ctx.arc(225, 235, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(325, 235, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e3f2fd';
-      ctx.fillRect(235, 368, 70, 32);
-      ctx.strokeRect(235, 368, 70, 32);
-      drawLine('甲電路（串聯）', 178, 435, 19, '700', '#1e2a32');
-
-      // Circuit B (Parallel)
-      ctx.strokeRect(530, 225, 280, 165);
-      ctx.beginPath(); ctx.moveTo(530, 300); ctx.lineTo(810, 300); ctx.stroke();
-      ctx.fillStyle = '#fff9db';
-      ctx.beginPath(); ctx.arc(670, 225, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(670, 300, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e3f2fd';
-      ctx.fillRect(635, 374, 70, 32);
-      ctx.strokeRect(635, 374, 70, 32);
-      drawLine('乙電路（並聯）', 578, 435, 19, '700', '#1e2a32');
-
-      drawLine('請問：(1) 哪一種接法的燈泡比較亮？為什麼？', 74, 505, 21, '500', '#1f2933');
-      drawLine('　　　(2) 一顆燈泡壞掉了，另一顆還會亮嗎？', 74, 558, 21, '500', '#1f2933');
-
-      state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '自然科學範例（AI 會自動判斷為自然電路題）', 'science');
+      state.promptConfig.grade = 'g7';
+      state.promptConfig.subject = 'science';
+      loadImageFromSource(c.toDataURL('image/png'), '國一生物範例：孟德爾遺傳方格', 'science_bio');
     } else if (kind === 'chinese') {
-      drawLine('國小五年級國語練習 — 閱讀理解與成語', 74, 96, 24, '700', '#2c3e50');
-      ctx.strokeStyle = '#e6dfd0';
+      drawLine('國中八年級國文練習 — 文言文閱讀與寓言推論', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
       ctx.moveTo(74, 118);
       ctx.lineTo(886, 118);
       ctx.stroke();
 
-      ctx.fillStyle = '#f9f6ef';
-      ctx.fillRect(74, 140, 812, 192);
-      ctx.strokeStyle = '#dfd5c3';
-      ctx.strokeRect(74, 140, 812, 192);
+      ctx.fillStyle = '#f8f9fc';
+      ctx.fillRect(74, 140, 812, 186);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(74, 140, 812, 186);
 
-      drawLine('小杰為了參加校慶大隊接力，每天放學都留在操場練習交棒。', 92, 192, 18, '500', '#1f2933');
-      drawLine('剛開始總是掉棒，但他不氣餒，把每個動作拆解練習了幾十次，', 92, 244, 18, '500', '#1f2933');
-      drawLine('比賽當天終於順利奪得冠軍，全班歡呼不已。', 92, 296, 18, '500', '#1f2933');
+      drawLine('楚人有涉江者，其劍自舟中墜於水，遽契其舟，曰：「是吾劍之所從墜。」', 94, 192, 20, '500', '#141f33');
+      drawLine('舟止，從其所契者入水求之。舟已行矣，而劍不行，求劍若此，不亦惑乎？', 94, 248, 20, '500', '#141f33');
+      drawLine('——《呂氏春秋・察今》', 630, 302, 18, '600', '#41516b');
 
-      drawLine('（　）1. 下列哪一個成語最適合形容小杰的態度？', 74, 395, 21, '600', '#1f2933');
-      drawLine('(A) 半途而廢　(B) 鍥而不捨　(C) 畫蛇添足　(D) 井底之蛙', 96, 452, 19, '500', '#1f2933');
-      drawLine('2. 從短文中可以看出，小杰成功最重要的關鍵是什麼？', 74, 528, 20, '600', '#1f2933');
+      drawLine('（　）1. 文中「遽契其舟」的「契」字，意義最接近下列何者？', 74, 392, 21, '600', '#141f33');
+      drawLine('(A) 簽訂契約　(B) 雕刻記號　(C) 緊緊抓住　(D) 停靠岸邊', 96, 448, 19, '500', '#1e293b');
+      drawLine('2. 作者說「求劍若此，不亦惑乎？」運用了什麼修辭？又想提醒我們什麼道理？', 74, 524, 20, '600', '#141f33');
 
-      state.promptConfig.grade = 'high';
-      loadImageFromSource(c.toDataURL('image/png'), '國語範例（AI 會自動判斷為國語閱讀成語題）', 'chinese');
+      state.promptConfig.grade = 'g8';
+      state.promptConfig.subject = 'chinese';
+      loadImageFromSource(c.toDataURL('image/png'), '國二國文範例：文言文閱讀與修辭', 'chinese');
     } else {
-      ctx.fillStyle = '#2c3e50';
-      ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
-      ctx.fillText('Elementary English — Daily Routine (Grade 4)', 74, 96);
-      ctx.strokeStyle = '#e6dfd0';
+      ctx.fillStyle = '#141f33';
+      ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
+      ctx.fillText('Junior High English (Grade 9) — Tense & Relative Clauses', 74, 96);
+      ctx.strokeStyle = '#d7e0ee';
       ctx.beginPath();
       ctx.moveTo(74, 118);
       ctx.lineTo(886, 118);
       ctx.stroke();
 
-      drawLine('Look and Choose（選出正確的句子填空）：', 74, 178, 22, '600', '#1f2933');
+      drawLine('Choose the Best Answer（會考文法精選）：', 74, 176, 22, '600', '#141f33');
 
-      ctx.fillStyle = '#1f2933';
-      ctx.font = '500 26px "Noto Sans TC", sans-serif';
-      ctx.fillText('1. Amy ______ to school by bus every morning.', 96, 255);
-      ctx.fillText('   (A) go     (B) goes     (C) going', 116, 308);
+      ctx.fillStyle = '#141f33';
+      ctx.font = '500 24px "Noto Sans TC", sans-serif';
+      ctx.fillText('1. Kevin has lived in Taipei ______ he was ten years old.', 96, 248);
+      ctx.fillText('   (A) for     (B) since     (C) during     (D) until', 116, 298);
 
-      ctx.fillText('2. Look! The boys ______ basketball in the park now.', 96, 400);
-      ctx.fillText('   (A) play   (B) plays    (C) are playing', 116, 453);
+      ctx.fillText('2. The science book ______ I borrowed from the library', 96, 386);
+      ctx.fillText('   is very interesting.', 128, 424);
+      ctx.fillText('   (A) who     (B) where     (C) which      (D) what', 116, 474);
 
-      drawLine('提示：注意時間關鍵字 every morning 與 Look! / now', 96, 550, 19, '400', '#76848f');
+      drawLine('提示：觀察第 1 題的現在完成式時間子句，以及第 2 題的先行詞與動詞 borrowed', 96, 560, 18, '500', '#687891');
 
-      state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '英語範例（AI 會自動判斷為英語文法題）', 'english');
+      state.promptConfig.grade = 'g9';
+      state.promptConfig.subject = 'english';
+      loadImageFromSource(c.toDataURL('image/png'), '國三英文範例：時態與關代句型', 'english');
     }
 
     updateActiveSubjectBadge(state.promptConfig.subject);
@@ -1783,7 +1804,7 @@
     const pad = (n) => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
     const subjectTag = (SUBJECT_CATALOG[state.promptConfig.subject] || SUBJECT_CATALOG.auto).fileTag;
-    const levelPrefix = state.promptConfig.grade === 'highschool' ? '高三以下' : '國小';
+    const levelPrefix = state.promptConfig.grade === 'highschool' ? '高三以下' : '國中';
     const filename = `${levelPrefix}${subjectTag}題目_${stamp}.png`;
 
     const link = document.createElement('a');
@@ -1889,17 +1910,17 @@
     const isHighSchool = cfg.grade === 'highschool';
 
     const gradeProfiles = {
-      low: {
-        label: '台灣國小低年級（1～2 年級）',
-        tone: '語氣像親切的大哥哥／大姊姊，句子簡短白話、多用生活例子與故事，不使用艱深術語。',
+      g7: {
+        label: '台灣國中一年級（七年級）',
+        tone: '語氣像親切清楚的學長姐家教，重視國小到國中的觀念銜接，先把抽象符號與文字條件轉成直覺圖形動畫，再一步步引導思考。',
       },
-      mid: {
-        label: '台灣國小中年級（3～4 年級）',
-        tone: '語氣溫柔有耐心，清楚拆解題意並使用台灣國小課綱用語，鼓勵學生主動觀察與思考。',
+      g8: {
+        label: '台灣國中二年級（八年級）',
+        tone: '語氣有條理且耐心十足，對齊台灣國中 108 課綱用語，擅長拆解理化實驗變因、代數幾何結構、文言文脈絡與英文時態邏輯。',
       },
-      high: {
-        label: '台灣國小高年級（5～6 年級）',
-        tone: '語氣像引導思考的學習教練，重視因果推理、畫圖分析與課綱核心觀念，使用台灣國小習慣用語。',
+      g9: {
+        label: '台灣國中三年級（九年級・會考衝刺）',
+        tone: '語氣像精準高效的會考學習教練，重視跨章節觀念串聯、素養圖表線索判讀與關鍵破題思維，先畫動態圖解再引導推論。',
       },
       highschool: {
         label: '台灣高三（含）以下全學段（國小／國中／高中）',
@@ -1927,11 +1948,11 @@
       ].join('\n'),
     };
 
-    const g = gradeProfiles[cfg.grade] || gradeProfiles.mid;
+    const g = gradeProfiles[cfg.grade] || gradeProfiles.g8;
     const effectiveRoleLabel = isHighSchool
-      ? subj.roleLabel.replace(/^國小/, '')
+      ? subj.roleLabel.replace(/^國中/, '')
       : subj.roleLabel;
-    const curriculumLabel = isHighSchool ? '台灣 108 課綱（國小／國中／高中）習慣用語' : '台灣國小課綱習慣用語';
+    const curriculumLabel = isHighSchool ? '台灣 108 課綱（國小／國中／高中）習慣用語' : '台灣國中 108 課綱習慣用語';
     const highSchoolVisualToolkit = [
       '• 若辨識為【數學（國小至高三）】：動態函數座標圖、幾何輔助線與平移旋轉、三角單位圓、向量合成、數列／機率樹狀圖或動態線段圖。',
       '• 若辨識為【自然（物理／化學／生物／地科）】：互動受力向量與運動軌跡、電路與光學折射模擬、化學反應粒子碰撞與平衡、生物構造／遺傳步驟或地科板塊星體運行。',
@@ -1947,8 +1968,8 @@
         ? cfg.subject === 'auto'
           ? isHighSchool
             ? '請先仔細觀察圖片，自動辨識「學段程度（國小／國中／高中高三含以下）」、「科目（國語／國文、數學、英文、自然［物理／化學／生物／地科］、社會［地理／歷史／公民］、生活／資訊）」與「題型（選擇、多選、非選、填空、計算、證明、閱讀、實驗或圖表題）」，再套用該科最適合的視覺教學模型！'
-            : '請先仔細觀察圖片，自動辨識「科目（國語／數學／英語／自然／社會／生活）」與「題型（選擇、是非、填空、計算、應用、閱讀、實驗或看圖題）」，再套用該科最適合的視覺教學模型！'
-          : `這題屬於${isHighSchool ? '高三（含）以下' : '國小'}「${subj.name}」，請先觀察圖片自動判斷學段難度與細部題型，挑選最適合的視覺動畫方式。`
+            : '請先仔細觀察圖片，自動辨識「國中科目（國文／數學／英文／自然［生物・理化・地科］／社會［歷史・地理・公民］／資訊）」與「題型（選擇、題組、計算、非選證明、閱讀、實驗變因或圖表素養題）」，再套用該科最適合的視覺教學模型！'
+          : `這題屬於${isHighSchool ? '高三（含）以下' : '國中'}「${subj.name}」，請先觀察圖片自動判斷學段難度與細部題型，挑選最適合的視覺動畫方式。`
         : `指定題型方向：${selectedTopicObj ? selectedTopicObj.label : '自動判斷'}（仍請以圖片實際內容為準）。`;
 
     const lines = [
@@ -1987,17 +2008,16 @@
       );
     }
 
-    if (cfg.zhuyinPrompt || cfg.grade === 'low') {
+    if (cfg.zhuyinPrompt) {
       lines.push(
         '',
-        '【ㄅㄆㄇ 台灣國小一、二年級國語課本式「字右直排注音」最高排版規範（適用低年級全科與所有中文）】',
-        '1. 全科所有中文必標注音：無論本題屬於**國語、數學、英語（所有中文提示與說明）、自然科學、社會或生活課程**，Canvas 互動動畫網頁裡的每一個中文國字（標題、故事敘述、互動題目、按鈕、圖說與知識急救站卡片）皆須標註標準注音符號！',
-        '2. 國小一、二年級國語課本同款「字右直排」規則（極重要）：',
+        '【ㄅㄆㄇ 課本式「字右直排注音」排版規範（使用者已勾選注音輔助）】',
+        '1. 全科所有中文必標注音：Canvas 互動動畫網頁裡的每一個中文國字（標題、敘述、互動題目、按鈕、圖說與知識急救站卡片）皆須標註標準注音符號！',
+        '2. 台灣課本同款「字右直排」規則：',
         '   - 注音必須**直排在每個國字的右側**（絕不可橫排在國字上方，也絕不可使用漢語拼音）。',
         '   - 聲調標示：**一聲不標**；**二聲（ˊ）、三聲（ˇ）、四聲（ˋ）標在注音直行的右側**；**輕聲點（˙）標在注音最上方**。',
-        '   - 讀音須採**台灣教育部國小課本標準本調**（例如：「和」作連詞讀 `ㄏㄢˋ`、「的」讀 `˙ㄉㄜ`、「了」讀 `˙ㄌㄜ`、「一」標本調 `ㄧ`、「不」標本調 `ㄅㄨˋ`、「法」讀 `ㄈㄚˇ`）。',
-        '3. Canvas HTML／CSS 實作要求：請用 `display:inline-flex; align-items:center;` 把每個國字與右側注音直行排成一組（`.zy{display:inline-flex;align-items:center} .zy-rt{display:inline-flex;align-items:center;font-size:.38em;margin-left:.12em} .zy-ph{display:inline-flex;flex-direction:column;line-height:.92} .zy-rt.is-neutral{flex-direction:column}`），確保每個瀏覽器都能呈現真正如康軒／翰林／南一低年級課本般的字右直排注音！',
-        '4. 聊天區文字：也請保持簡短白話（每句 ≤ 25 字），並為低年級生難字加註注音方便獨立閱讀。'
+        '   - 讀音須採**台灣教育部標準本調**（例如：「和」作連詞讀 `ㄏㄢˋ`、「的」讀 `˙ㄉㄜ`、「了」讀 `˙ㄌㄜ`、「一」標本調 `ㄧ`、「不」標本調 `ㄅㄨˋ`、「法」讀 `ㄈㄚˇ`）。',
+        '3. Canvas HTML／CSS 實作要求：請用 `display:inline-flex; align-items:center;` 把每個國字與右側注音直行排成一組（`.zy{display:inline-flex;align-items:center} .zy-rt{display:inline-flex;align-items:center;font-size:.38em;margin-left:.12em} .zy-ph{display:inline-flex;flex-direction:column;line-height:.92} .zy-rt.is-neutral{flex-direction:column}`）。'
       );
     }
 
@@ -2119,7 +2139,7 @@
       .map((k) => KNOWLEDGE_CATALOG[k].title);
 
     const out = [
-      `你是「${g.label} ${subj.roleLabel}」（繁體中文、${cfg.grade === 'highschool' ? '台灣 108 課綱' : '台灣國小課綱'}用語）。`,
+      `你是「${g.label} ${subj.roleLabel}」（繁體中文、${cfg.grade === 'highschool' ? '台灣 108 課綱' : '台灣國中 108 課綱'}用語）。`,
       '請看我上傳的圖片，自動辨識【科目、題型與題目】，用「免費互動圖形與動畫」一步步引導我自己解題！',
       '',
       '【Canvas 圖形必顯示 4 大鐵律（嚴防空口假裝與空白畫布！）】',
@@ -2136,9 +2156,9 @@
       out.push('5. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字 ≤30 字。');
     }
 
-    if (cfg.zhuyinPrompt || cfg.grade === 'low') {
+    if (cfg.zhuyinPrompt) {
       out.push(
-        '6. ㄅㄆㄇ 課本字右直排注音（低年級全科與所有中文）：Canvas 裡所有中文皆須加上「台灣國小一、二年級國語課本同款字右直排注音」（注音直排國字右側、不用漢語拼音；一聲不標、二三四聲 ˊˇˋ 標注音右側、輕聲 ˙ 標注音最上方；採台灣教育部本調，用 inline-flex 排版）。'
+        '6. ㄅㄆㄇ 課本字右直排注音（已勾選）：Canvas 裡所有中文皆須加上「台灣課本同款字右直排注音」（注音直排國字右側、不用漢語拼音；一聲不標、二三四聲 ˊˇˋ 標注音右側、輕聲 ˙ 標注音最上方；採台灣教育部本調，用 inline-flex 排版）。'
       );
     }
 
@@ -2189,7 +2209,7 @@
 
   function syncPromptControlsToState() {
     const cfg = state.promptConfig;
-    document.documentElement.dataset.grade = cfg.grade || 'mid';
+    document.documentElement.dataset.grade = cfg.grade || 'g8';
     dom.subjectSelect.value = cfg.subject;
     dom.subjectChips.querySelectorAll('.subject-chip').forEach((chip) => {
       const selected = chip.dataset.subject === cfg.subject;
@@ -2385,14 +2405,14 @@
     }
 
     const grade = params.get('grade');
-    const gradeNames = { low: '低年級', mid: '中年級', high: '高年級', highschool: '高三(含)以下各科' };
+    const gradeNames = {
+      g7: '國一（七年級）',
+      g8: '國二（八年級）',
+      g9: '國三（九年級・會考）',
+      highschool: '高三(含)以下各科',
+    };
     if (grade && gradeNames[grade]) {
       state.promptConfig.grade = grade;
-      if (grade === 'low') {
-        state.promptConfig.zhuyinPrompt = true;
-        state.zhuyinUiEnabled = true;
-        state.simpleMode = true;
-      }
       applied.push(gradeNames[grade]);
     }
 
@@ -2485,7 +2505,7 @@
         reject(new Error('IndexedDB unavailable'));
         return;
       }
-      const req = window.indexedDB.open('elem_tutor_notebook_db', 1);
+      const req = window.indexedDB.open('jh_tutor_notebook_db', 1);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('mistakes')) {
@@ -2573,10 +2593,10 @@
   }
 
   function getNotebookRank(total, mastered) {
-    if (mastered >= 10) return '🏆 全科小博士';
-    if (mastered >= 5) return '🌟 解題小達人';
-    if (mastered >= 1 || total >= 3) return '⭐ 學習小星星';
-    return '🌱 探索小芽';
+    if (mastered >= 10) return '🏆 全科會考王者';
+    if (mastered >= 5) return '🌟 解題達人';
+    if (mastered >= 1 || total >= 3) return '⭐ 進階學習星';
+    return '🌱 探索新手';
   }
 
   function renderNotebookTopWords() {
@@ -2721,7 +2741,7 @@
         if (item.subject && SUBJECT_CATALOG[item.subject]) {
           state.promptConfig.subject = item.subject;
         }
-        if (item.grade && ['low', 'mid', 'high', 'highschool'].includes(item.grade)) {
+        if (item.grade && ['g7', 'g8', 'g9', 'highschool'].includes(item.grade)) {
           state.promptConfig.grade = item.grade;
         }
         state.promptConfig.confusedPart = item.confusedPart || '';
@@ -2885,12 +2905,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<title>段考前錯題複習單 — 國小全科圖解小幫手</title>
+<title>段考／會考前錯題複習單 — 國中全科圖解小幫手</title>
 <style>
-  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #1e2a32; margin: 20px; line-height: 1.75; }
-  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1b7a6e; padding-bottom: 10px; margin-bottom: 18px; }
-  h1 { margin: 0; font-size: 20px; color: #1b7a6e; }
-  .print-btn { padding: 8px 16px; border: none; border-radius: 999px; background: #1b7a6e; color: #fff; font-weight: 700; cursor: pointer; }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #141f33; margin: 20px; line-height: 1.75; }
+  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3b4cc0; padding-bottom: 10px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 20px; color: #3b4cc0; }
+  .print-btn { padding: 8px 16px; border: none; border-radius: 999px; background: #3b4cc0; color: #fff; font-weight: 700; cursor: pointer; }
   .sheet-item { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; break-inside: avoid; }
   .sheet-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: #475569; }
   .sheet-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
@@ -2931,20 +2951,18 @@
   // Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Bidirectional Integration
   // --------------------------------------------------------------------------
   const MATH_WORDS_STARTERS = {
-    low: [0, 13, 14],      // 數數與順序、加減互逆、乘法
-    mid: [22, 36, 30],     // 除法與餘數、等值分數、周長與面積初步
-    high: [46, 62, 65],    // 約分擴分通分、比與比值、速率
-    highschool: [46, 62, 65],
+    g7: [57, 58, 46],       // 質數與質因數、最大公因數與最小公倍數、約分擴分通分
+    g8: [62, 63, 64],       // 比與比值、正比、百分率應用
+    g9: [66, 67, 69],       // 圓周長與圓面積、扇形、柱體體積與表面積
+    highschool: [58, 62, 66],
   };
 
   let activeMathUnitId = -1;
   let mathTwinsBand = 'all';
 
   function getDefaultMathWordsGrade() {
-    const g = state.promptConfig.grade || 'mid';
-    if (g === 'low') return 1;
-    if (g === 'mid') return 3;
-    if (g === 'high') return 5;
+    const g = state.promptConfig.grade || 'g8';
+    if (g === 'g7') return 5;
     return 6;
   }
 
@@ -3378,9 +3396,8 @@
     const text = String(rawText || '').trim();
     if (!text) return [];
 
-    const gradePref = state.promptConfig.grade || 'mid';
-    const prefGrades =
-      gradePref === 'low' ? [1, 2] : gradePref === 'mid' ? [3, 4] : [5, 6];
+    const gradePref = state.promptConfig.grade || 'g8';
+    const prefGrades = gradePref === 'g7' ? [5, 6] : [6];
 
     const scored = [];
     for (const unit of idx) {
@@ -3427,12 +3444,12 @@
       state.promptConfig.subject === 'math' ||
       (state.promptConfig.subject === 'auto' && state.promptConfig.grade !== 'highschool')
     ) {
-      const starterIds = MATH_WORDS_STARTERS[state.promptConfig.grade] || MATH_WORDS_STARTERS.mid;
+      const starterIds = MATH_WORDS_STARTERS[state.promptConfig.grade] || MATH_WORDS_STARTERS.g8;
       items = starterIds
         .map((id) => idx[id])
         .filter(Boolean)
         .map((unit) => ({ unit, term: '', matched: false }));
-      setUiText(dom.mathWordsSmartLabel, '📘 這個年級常卡關的數學詞圖解（點一下立刻看動畫）：');
+      setUiText(dom.mathWordsSmartLabel, '📘 國中銜接常複習的先修數學詞圖解（點一下立刻看動畫）：');
     } else {
       dom.mathWordsSmartBox.classList.add('is-hidden');
       return;
@@ -3512,6 +3529,9 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       Object.assign(state.promptConfig, saved);
+      if (!['g7', 'g8', 'g9', 'highschool'].includes(state.promptConfig.grade)) {
+        state.promptConfig.grade = 'g8';
+      }
       // 程式啟動／重新整理（reload）時，注音內定設定為關、目標 AI 內定為 Gemini
       state.promptConfig.zhuyinPrompt = false;
       state.promptConfig.aiTarget = 'gemini';
@@ -3725,7 +3745,7 @@
         playVoiceClip(`stage_${state.currentStage}`, {
           targetKey: 'flow',
           btnEl: dom.flowSpeakBtn,
-          idleLabel: '🔊 大姊姊念給我聽',
+          idleLabel: '🔊 步驟語音導覽',
           fallbackText: msg,
         });
       });
@@ -3736,7 +3756,7 @@
           targetKey: 'welcome',
           btnEl: dom.welcomeVoiceBtn,
           idleLabel: '🎧 歡迎導覽',
-          fallbackText: '哈囉小朋友！歡迎來到國小全科圖解小幫手！先把不會的題目拍照或上傳，再點右邊的按鈕讓大姊姊陪你用圖形動畫一步一步學喔！',
+          fallbackText: '歡迎來到國中全科圖解小幫手！不管遇到國文、數學、英文、自然理化生、社會或資訊題目，只要先拍下題目照片、裁切重點並複製指令，就能讓 AI 老師用免費互動圖形動畫一步一步引導你掌握觀念喔！我們也完整保留高三含以下全科模式，國小到高中題目通通都能問。',
         });
       });
     }
@@ -3748,19 +3768,11 @@
     if (dom.readSampleBtn) {
       dom.readSampleBtn.addEventListener('click', () => {
         if (!state.activeSampleKind) return;
-        const fallbackMap = {
-          low_math: '這是一題低年級數學範例題：小美有 15 顆草莓，分給同學 7 顆，請問還剩下幾顆草莓呢？',
-          low_life: '這是一題低年級生活範例題：下雨天出門前，要記得準備雨傘或雨衣，還要小心走斑馬線喔！',
-          math: '這是一題國小數學分數應用題：一盒披薩平均切成 8 片，小宇吃了 3 片，妹妹吃了 2 片，請問他們一共吃了幾分之幾盒？還剩下幾分之幾盒？',
-          science: '這是一題國小自然實驗題：串聯兩顆電池與一顆燈泡，並聯兩顆電池與一顆燈泡，請問哪一種接法的燈泡比較亮？為什麼？',
-          chinese: '這是一題國小國語閱讀修辭題：風兒輕輕拍著樹葉的肩膀，邀請它們一起跳舞，請問這句話運用了什麼修辭法？',
-          english: '這是一題國小英語句型題：請選出正確的動詞填空，She blank to school every morning，選項有 go、goes 和 going。',
-        };
         playVoiceClip(`sample_${state.activeSampleKind}`, {
           targetKey: 'sample',
           btnEl: dom.readSampleBtn,
-          idleLabel: '🔊 聽大姊姊讀題',
-          fallbackText: fallbackMap[state.activeSampleKind] || '',
+          idleLabel: '🔊 語音讀題',
+          fallbackText: SAMPLE_VOICE_TEXTS[state.activeSampleKind] || '',
         });
       });
     }
@@ -3785,17 +3797,15 @@
         const group = btn.dataset.group;
         const val = btn.dataset.value;
         state.promptConfig[group] = val;
-        if (group === 'grade' && val === 'low') {
-          state.promptConfig.voiceReadAloud = true;
-          state.promptConfig.zhuyinPrompt = true;
-          if (!state.zhuyinUiEnabled) applyZhuyinUi(true, false);
-          applySimpleMode(true, false);
-          playEncourageCue('cue_simple_on');
-          showToast('已為低年級自動開啟「🧸 簡易模式、ㄅㄆㄇ 課本注音、🔊 語音朗讀」');
-        } else if (group === 'grade' && val !== 'low') {
-          if (state.simpleMode) applySimpleMode(false, false);
+        if (group === 'grade') {
           if (val === 'highschool') {
-            showToast('已切換「高三(含)以下各科」：支援國小至高中全科題目與 108 課綱圖解動畫引導');
+            showToast('已切換「高三(含)以下各科」：適用國小至高中全科題目與 108 課綱圖解動畫引導');
+          } else if (val === 'g7') {
+            showToast('已切換「國一（七年級）」：著重國小銜接與基礎代數／生物圖解');
+          } else if (val === 'g8') {
+            showToast('已切換「國二（八年級）」：著重理化實驗模擬、幾何與文法推導');
+          } else if (val === 'g9') {
+            showToast('已切換「國三（九年級・會考衝刺）」：著重跨冊統整與會考素養拆解');
           }
         }
         state.userEditedPrompt = false;
@@ -4114,7 +4124,7 @@
     if (dom.openMathTwinsInlineBtn) {
       dom.openMathTwinsInlineBtn.addEventListener('click', () => {
         const g = state.promptConfig.grade;
-        const band = g === 'low' || g === 'mid' || g === 'high' ? g : 'all';
+        const band = g === 'highschool' ? 'all' : 'high';
         openMathTwinsDrawer({ band });
       });
     }
