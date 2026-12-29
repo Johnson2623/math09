@@ -40,11 +40,8 @@
             <span class="step-num">3</span>複製 Prompt 問 AI
           </li>
         </ol>
-        <button type="button" id="zhuyinToggleBtn" class="zhuyin-toggle-btn" aria-pressed="false" data-no-zhuyin="true" title="選用：切換全站字右直排注音（搭配高三含以下國小題目或需要注音輔助時開啟）">
-          ㄅㄆㄇ 注音 <span id="zhuyinToggleBadge" class="zhuyin-toggle-badge">關</span>
-        </button>
         <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習進度">
-          📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge" data-no-zhuyin="true">0</span>
+          📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge">0</span>
         </button>
         <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修，共 108 單元互動圖解詞典">
           📘 數學概念圖解
@@ -584,17 +581,6 @@
                 <span class="switch-slider"></span>
               </span>
             </label>
-
-            <label class="toggle-row">
-              <span class="toggle-text">
-                <strong>ㄅㄆㄇ 課本式「字右直排注音」（國小題目／注音輔助選用）</strong>
-                <span>勾選後要求 AI 在動畫與中文加上字右直排注音（適合高三含以下模式遇到國小題或閱讀輔助）</span>
-              </span>
-              <span class="switch">
-                <input type="checkbox" id="toggleZhuyinPrompt" />
-                <span class="switch-slider"></span>
-              </span>
-            </label>
           </div>
 
           <!-- Knowledge Toolkit Multi-Select (Non-Disruptive Side-Quest Learning) -->
@@ -827,7 +813,7 @@
       <div class="manual-tabs" role="tablist" aria-label="操作手冊章節">
         <button type="button" class="manual-tab is-active" role="tab" aria-selected="true" data-tab="quick">🚀 3 步驟快速上手</button>
         <button type="button" class="manual-tab" role="tab" aria-selected="false" data-tab="editor">✂️ 拍題與修圖／錯題本</button>
-        <button type="button" class="manual-tab" role="tab" aria-selected="false" data-tab="anim">🎬 免費動畫與語音／注音</button>
+        <button type="button" class="manual-tab" role="tab" aria-selected="false" data-tab="anim">🎬 免費動畫與語音導覽</button>
         <button type="button" class="manual-tab" role="tab" aria-selected="false" data-tab="faq">❓ 常見問題與 Canvas 排解</button>
       </div>
 
@@ -897,9 +883,9 @@
           </div>
         </div>
 
-        <!-- Tab 3: Animation, Voices, Zhuyin & Knowledge Toolkit -->
+        <!-- Tab 3: Animation, Voices & Knowledge Toolkit -->
         <div class="manual-pane is-hidden" data-pane="anim">
-          <h4>免費互動動畫、內建大姊姊真人語音、課本注音與 📚 知識急救站</h4>
+          <h4>免費互動動畫、內建語音導覽與 📚 知識急救站</h4>
           <p class="manual-lead">所有動畫與語音皆以「零額外費用、不暴雷答案、各年級友善」為核心設計。</p>
 
           <div class="manual-card-grid">
@@ -916,8 +902,8 @@
               <p>內建<strong>國中 7–9 年級 36 單元離線互動 SVG 動畫</strong>（含滑桿調參、10 秒迷思快測）與<strong>國小 1–6 年級 72 單元先修補底</strong>，並打通<strong>「🪜 1–9 年級跨學段先修階梯」</strong>、<strong>「⚡ 24 對易混詞比一比（國中 12＋國小 12）」</strong>與第 7 區 <strong>「🔍 會考陷阱詞句子掃描」</strong>，查完一鍵帶回 Gemini 第 1 關破迷思！</p>
             </div>
             <div class="manual-card">
-              <strong>🎯 極簡專注模式 ＋ 選用 ㄅㄆㄇ 字右直排注音</strong>
-              <p>想要乾淨無干擾畫面時，可一鍵切換「🎯 極簡專注模式」收合進階設定；當使用「高三(含)以下各科」遇到國小題目或需要注音輔助時，也可隨時開啟頂部「ㄅㄆㄇ 注音」（預設為關）。</p>
+              <strong>🎯 極簡專注模式</strong>
+              <p>想要乾淨無干擾畫面時，可一鍵切換「🎯 極簡專注模式」收合進階設定，只保留核心拍照與一鍵前往 Gemini 按鈕。</p>
             </div>
             <div class="manual-card">
               <strong>📚 知識急救站（雙軌不中斷、換數字防暴雷）</strong>
@@ -1081,7 +1067,6 @@
   <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="zhuyin.js"></script>
   <script src="math-words-index.js"></script>
   <script src="jh-math-words-index.js"></script>
   <script src="app.js"></script>

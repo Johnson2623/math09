@@ -165,10 +165,7 @@
       </div>
 
       <div class="header-right no-print">
-        <button type="button" id="zhuyinToggleBtn" class="zhuyin-toggle-btn" aria-pressed="false" data-no-zhuyin="true" title="切換國小一、二年級國語課本式字右直排注音（啟動預設為關）">
-          ㄅㄆㄇ 課本注音 <span id="zhuyinToggleBadge" class="zhuyin-toggle-badge">關</span>
-        </button>
-        <button type="button" id="speakPageBtn" class="speak-pill-btn" title="聽 Gemini 大姊姊真人語音朗讀操作手冊重點">🔊 大姊姊念給我聽</button>
+        <button type="button" id="speakPageBtn" class="speak-pill-btn" title="聽語音朗讀操作手冊重點">🔊 語音導覽</button>
         <a href="index.html" class="btn btn-secondary btn-sm">← 回到學習小幫手</a>
         <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">🖨️ 列印／存成 PDF</button>
       </div>
@@ -310,7 +307,7 @@
         <strong>🎧 內建語音導覽與範例讀題：</strong>頂部步驟列提供 <strong>「🎧 歡迎導覽」</strong>、<strong>「🔊 步驟語音導覽」</strong>（點助教小貓頭鷹也可直接念！）與 <strong>「🔔 語音鼓勵：開／關」</strong>；左欄裁切／紅筆／白筆附 <strong>「🔊 怎麼用」</strong>，<strong>全部 6 題國中範例題</strong> 支援 <strong>「🔊 語音讀題」</strong>；右欄第 5～7 區、救火區、貼到 Gemini 教學列與錯題本皆配有語音按鈕！
       </div>
       <div class="manual-callout">
-        <strong>🎯 極簡專注模式 ＋ 選用 ㄅㄆㄇ 字右直排注音：</strong>可一鍵切換「🎯 極簡專注模式」收合進階設定專注刷題；當在「高三(含)以下各科」遇到國小題目或需要注音輔助時，也可隨時點頂部「ㄅㄆㄇ 課本注音」（預設為關）開啟！
+        <strong>🎯 極簡專注模式：</strong>可一鍵切換「🎯 極簡專注模式」收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕專注刷題！
       </div>
       <div class="manual-callout">
         <strong>🔗 老師／家長班級預設連結：</strong>設定好年級（支援 <code>g7</code>、<code>g8</code>、<code>g9</code>、<code>highschool</code>）、科目、護眼配色與動畫模式後，按下「🔗 複製老師／家長班級預設連結」即可產生專屬網址（如 <code>?subject=science&amp;grade=g8&amp;theme=mint&amp;style=compact</code>），貼到班級群組讓學生點開自動帶入全部設定！
@@ -350,7 +347,6 @@
   <footer class="app-footer no-print">
     <a href="index.html" class="footer-link">← 返回國中全科圖解小幫手</a>
   </footer>
-  <script src="zhuyin.js"></script>
   <script>
     (function () {
       try {
@@ -358,18 +354,12 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (_) {}
 
-      const btn = document.getElementById('zhuyinToggleBtn');
-      const badge = document.getElementById('zhuyinToggleBadge');
       const speakBtn = document.getElementById('speakPageBtn');
-      // 程式啟動／重新整理（reload）時，注音內定設定為關
-      let enabled = false;
       let speaking = false;
       let activeAudio = null;
 
       function setSpeakLabel(label) {
-        if (!speakBtn) return;
-        if (window.ZhuyinEngine) window.ZhuyinEngine.setText(speakBtn, label, enabled);
-        else speakBtn.textContent = label;
+        if (speakBtn) speakBtn.textContent = label;
       }
 
       function stopAllAudio() {
@@ -386,7 +376,7 @@
         speaking = false;
         if (speakBtn) {
           speakBtn.classList.remove('is-speaking');
-          setSpeakLabel('🔊 大姊姊念給我聽');
+          setSpeakLabel('🔊 語音導覽');
         }
       }
 
@@ -396,7 +386,6 @@
           return;
         }
         const clone = document.querySelector('main').cloneNode(true);
-        clone.querySelectorAll('rt, .zy-rt').forEach((n) => n.remove());
         const utter = new SpeechSynthesisUtterance((clone.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600));
         utter.lang = 'zh-TW';
         utter.rate = 0.92;
@@ -407,55 +396,16 @@
         window.speechSynthesis.speak(utter);
       }
 
-      function apply(on) {
-        enabled = !!on;
-        document.documentElement.dataset.zhuyin = enabled ? 'on' : 'off';
-        if (btn) {
-          btn.classList.toggle('is-active', enabled);
-          btn.setAttribute('aria-pressed', String(enabled));
-        }
-        if (badge) badge.textContent = enabled ? '開' : '關';
-        if (window.ZhuyinEngine) {
-          if (enabled) window.ZhuyinEngine.annotateElement(document.body);
-          else window.ZhuyinEngine.stripElement(document.body);
-        }
-        try {
-          localStorage.setItem('jh_tutor_zhuyin_ui_v1', enabled ? 'on' : 'off');
-        } catch (_) {}
-      }
-
-      if (btn) btn.addEventListener('click', () => apply(!enabled));
       if (speakBtn) {
-        setSpeakLabel('🔊 大姊姊念給我聽');
+        setSpeakLabel('🔊 語音導覽');
         speakBtn.addEventListener('click', () => {
           if (speaking) {
             stopAllAudio();
             return;
           }
-          try {
-            const audio = new Audio('audio/manual_full.mp3');
-            activeAudio = audio;
-            speaking = true;
-            speakBtn.classList.add('is-speaking');
-            setSpeakLabel('⏹️ 停止朗讀');
-            audio.addEventListener('ended', stopAllAudio);
-            audio.addEventListener('error', () => {
-              activeAudio = null;
-              fallbackSpeech();
-            });
-            const p = audio.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                activeAudio = null;
-                fallbackSpeech();
-              });
-            }
-          } catch (_) {
-            fallbackSpeech();
-          }
+          fallbackSpeech();
         });
       }
-      apply(enabled);
     })();
   </script>
 </body>

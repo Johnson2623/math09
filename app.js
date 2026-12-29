@@ -166,7 +166,6 @@
     cameraFacing: 'environment',
     recognition: null,
     voiceTarget: null,
-    zhuyinUiEnabled: false,
     simpleMode: false,
     cropCount: 0,
     currentStage: 1,
@@ -188,7 +187,6 @@
       noSpoilerAnim: true,
       bonusQuiz: true,
       voiceReadAloud: false,
-      zhuyinPrompt: false,
       knowledgeItems: ['prereq', 'formula', 'glossary', 'warmup'],
       confusedPart: '',
       wantToKnow: '',
@@ -286,7 +284,6 @@
     toggleNoSpoilerAnim: document.getElementById('toggleNoSpoilerAnim'),
     toggleBonusQuiz: document.getElementById('toggleBonusQuiz'),
     toggleVoiceReadAloud: document.getElementById('toggleVoiceReadAloud'),
-    toggleZhuyinPrompt: document.getElementById('toggleZhuyinPrompt'),
     knowledgeChips: document.getElementById('knowledgeChips'),
     confusedPartInput: document.getElementById('confusedPartInput'),
     wantToKnowInput: document.getElementById('wantToKnowInput'),
@@ -361,8 +358,6 @@
     notebookTopWordsBar: document.getElementById('notebookTopWordsBar'),
     notebookTopWordsChips: document.getElementById('notebookTopWordsChips'),
 
-    zhuyinToggleBtn: document.getElementById('zhuyinToggleBtn'),
-    zhuyinToggleBadge: document.getElementById('zhuyinToggleBadge'),
     themeSwitcher: document.getElementById('themeSwitcher'),
     flowCueBar: document.getElementById('flowCueBar'),
     flowCueText: document.getElementById('flowCueText'),
@@ -382,7 +377,6 @@
   };
 
   const THEME_STORAGE_KEY = 'jh_tutor_color_theme_v1';
-  const ZHUYIN_STORAGE_KEY = 'jh_tutor_zhuyin_ui_v1';
   const SIMPLE_STORAGE_KEY = 'jh_tutor_simple_mode_v1';
   const AUTO_CUE_STORAGE_KEY = 'jh_tutor_auto_voice_cues_v1';
   const NOTEBOOK_FALLBACK_KEY = 'jh_tutor_mistakes_fallback_v1';
@@ -464,56 +458,11 @@
   }
 
   // --------------------------------------------------------------------------
-  // Taiwan Grade 1-2 Textbook Right-Side Zhuyin Mode (全站中文＋低年級各科注音)
+  // UI Text Helper
   // --------------------------------------------------------------------------
   function setUiText(el, text) {
     if (!el) return;
-    if (window.ZhuyinEngine) {
-      window.ZhuyinEngine.setText(el, text, state.zhuyinUiEnabled);
-    } else {
-      el.textContent = text;
-    }
-  }
-
-  function applyZhuyinUi(enabled, notify = false) {
-    state.zhuyinUiEnabled = !!enabled;
-    document.documentElement.dataset.zhuyin = state.zhuyinUiEnabled ? 'on' : 'off';
-
-    if (dom.zhuyinToggleBtn) {
-      dom.zhuyinToggleBtn.classList.toggle('is-active', state.zhuyinUiEnabled);
-      dom.zhuyinToggleBtn.setAttribute('aria-pressed', String(state.zhuyinUiEnabled));
-    }
-    if (dom.zhuyinToggleBadge) {
-      dom.zhuyinToggleBadge.textContent = state.zhuyinUiEnabled ? '開' : '關';
-    }
-
-    if (window.ZhuyinEngine) {
-      if (state.zhuyinUiEnabled) {
-        window.ZhuyinEngine.annotateElement(document.body);
-      } else {
-        window.ZhuyinEngine.stripElement(document.body);
-      }
-    }
-
-    try {
-      localStorage.setItem(ZHUYIN_STORAGE_KEY, state.zhuyinUiEnabled ? 'on' : 'off');
-    } catch (_) {
-      // Ignore storage errors
-    }
-    syncMathWordsIframe({ zhuyin: state.zhuyinUiEnabled });
-
-    if (notify) {
-      showToast(
-        state.zhuyinUiEnabled
-          ? '已開啟「字右直排注音模式」（適合搭配國小題目或閱讀輔助）'
-          : '已關閉介面注音（可隨時再點上方「ㄅㄆㄇ 注音」開啟）'
-      );
-    }
-  }
-
-  function loadZhuyinUi() {
-    // 程式啟動／重新整理（reload）時，注音內定設定為關
-    state.zhuyinUiEnabled = false;
+    el.textContent = text;
   }
 
   // --------------------------------------------------------------------------
@@ -808,7 +757,7 @@
 
   function speakCleanText(text, targetKey, btnEl, idleLabel) {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      showToast('目前瀏覽器不支援中文語音朗讀，請直接使用課本注音閱讀');
+      showToast('目前瀏覽器不支援中文語音朗讀，請直接閱讀畫面說明');
       return;
     }
     if (state.speakingTarget === targetKey) {
@@ -1065,20 +1014,10 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(42, 36, c.width - 84, c.height - 72);
 
-    const drawLine = (text, x, y, fontSize, fontWeight, color, forceZhuyin = false) => {
-      const useZy = forceZhuyin || state.zhuyinUiEnabled;
-      if (window.ZhuyinEngine && useZy) {
-        window.ZhuyinEngine.drawCanvasText(ctx, text, x, y, {
-          fontSize,
-          fontWeight,
-          color,
-          showZhuyin: true,
-        });
-      } else {
-        ctx.fillStyle = color;
-        ctx.font = `${fontWeight} ${fontSize}px "Noto Sans TC", sans-serif`;
-        ctx.fillText(text, x, y);
-      }
+    const drawLine = (text, x, y, fontSize, fontWeight, color) => {
+      ctx.fillStyle = color;
+      ctx.font = `${fontWeight} ${fontSize}px "Noto Sans TC", sans-serif`;
+      ctx.fillText(text, x, y);
     };
 
     if (kind === 'math_algebra') {
@@ -2011,20 +1950,7 @@
 
     if (cfg.voiceReadAloud) {
       lines.push(
-        '• 🔊 中文語音朗讀按鈕（低年級友善）：請在 Canvas 每個步驟畫面加上一顆大顆的「🔊 念給我聽」按鈕，呼叫瀏覽器免費內建的 `window.speechSynthesis`（`lang = "zh-TW"`、`rate = 0.9`）朗讀該步驟題目與提示，並讓每個畫面的文字精簡好讀（每段 ≤ 30 字）！'
-      );
-    }
-
-    if (cfg.zhuyinPrompt) {
-      lines.push(
-        '',
-        '【ㄅㄆㄇ 課本式「字右直排注音」排版規範（使用者已勾選注音輔助）】',
-        '1. 全科所有中文必標注音：Canvas 互動動畫網頁裡的每一個中文國字（標題、敘述、互動題目、按鈕、圖說與知識急救站卡片）皆須標註標準注音符號！',
-        '2. 台灣課本同款「字右直排」規則：',
-        '   - 注音必須**直排在每個國字的右側**（絕不可橫排在國字上方，也絕不可使用漢語拼音）。',
-        '   - 聲調標示：**一聲不標**；**二聲（ˊ）、三聲（ˇ）、四聲（ˋ）標在注音直行的右側**；**輕聲點（˙）標在注音最上方**。',
-        '   - 讀音須採**台灣教育部標準本調**（例如：「和」作連詞讀 `ㄏㄢˋ`、「的」讀 `˙ㄉㄜ`、「了」讀 `˙ㄌㄜ`、「一」標本調 `ㄧ`、「不」標本調 `ㄅㄨˋ`、「法」讀 `ㄈㄚˇ`）。',
-        '3. Canvas HTML／CSS 實作要求：請用 `display:inline-flex; align-items:center;` 把每個國字與右側注音直行排成一組（`.zy{display:inline-flex;align-items:center} .zy-rt{display:inline-flex;align-items:center;font-size:.38em;margin-left:.12em} .zy-ph{display:inline-flex;flex-direction:column;line-height:.92} .zy-rt.is-neutral{flex-direction:column}`）。'
+        '• 🔊 中文語音朗讀按鈕（聽覺輔助）：請在 Canvas 每個步驟畫面加上一顆「🔊 念給我聽」按鈕，呼叫瀏覽器免費內建的 `window.speechSynthesis`（`lang = "zh-TW"`、`rate = 0.9`）朗讀該步驟題目與提示，並讓每個畫面的文字精簡好讀！'
       );
     }
 
@@ -2161,13 +2087,7 @@
     ];
 
     if (cfg.voiceReadAloud) {
-      out.push('5. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字 ≤30 字。');
-    }
-
-    if (cfg.zhuyinPrompt) {
-      out.push(
-        '6. ㄅㄆㄇ 課本字右直排注音（已勾選）：Canvas 裡所有中文皆須加上「台灣課本同款字右直排注音」（注音直排國字右側、不用漢語拼音；一聲不標、二三四聲 ˊˇˋ 標注音右側、輕聲 ˙ 標注音最上方；採台灣教育部本調，用 inline-flex 排版）。'
-      );
+      out.push('5. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字精簡好讀。');
     }
 
     if (selectedKnowledge.length > 0) {
@@ -2264,7 +2184,6 @@
     dom.toggleNoSpoilerAnim.checked = cfg.noSpoilerAnim;
     dom.toggleBonusQuiz.checked = cfg.bonusQuiz;
     if (dom.toggleVoiceReadAloud) dom.toggleVoiceReadAloud.checked = !!cfg.voiceReadAloud;
-    if (dom.toggleZhuyinPrompt) dom.toggleZhuyinPrompt.checked = !!cfg.zhuyinPrompt;
     dom.confusedPartInput.value = cfg.confusedPart || '';
     dom.wantToKnowInput.value = cfg.wantToKnow || '';
     renderLinkedMathWordPill();
@@ -2287,7 +2206,6 @@
         noSpoilerAnim,
         bonusQuiz,
         voiceReadAloud,
-        zhuyinPrompt,
         knowledgeItems,
       } = state.promptConfig;
       localStorage.setItem(
@@ -2303,7 +2221,6 @@
           noSpoilerAnim,
           bonusQuiz,
           voiceReadAloud,
-          zhuyinPrompt,
           knowledgeItems,
           _canvasFixV1: true,
         })
@@ -2443,15 +2360,6 @@
     if (tts === '1' || tts === 'true') state.promptConfig.voiceReadAloud = true;
     else if (tts === '0' || tts === 'false') state.promptConfig.voiceReadAloud = false;
 
-    const zy = params.get('zhuyin');
-    if (zy === '1' || zy === 'true') {
-      state.zhuyinUiEnabled = true;
-      state.promptConfig.zhuyinPrompt = true;
-    } else if (zy === '0' || zy === 'false') {
-      state.zhuyinUiEnabled = false;
-      state.promptConfig.zhuyinPrompt = false;
-    }
-
     const simple = params.get('simple');
     if (simple === '1' || simple === 'true') state.simpleMode = true;
     else if (simple === '0' || simple === 'false') state.simpleMode = false;
@@ -2469,7 +2377,7 @@
       applyTheme(theme, false);
     }
 
-    if (applied.length > 0 || theme || style || mode || ai || zy !== null || simple !== null) {
+    if (applied.length > 0 || theme || style || mode || ai || simple !== null) {
       const summary = applied.length > 0 ? applied.join('・') : '專屬預設';
       setTimeout(() => showToast(`已套用分享連結設定：${summary}`), 250);
     }
@@ -2486,7 +2394,6 @@
       style: cfg.promptDensity,
       theme,
       tts: cfg.voiceReadAloud ? '1' : '0',
-      zhuyin: state.zhuyinUiEnabled ? '1' : '0',
       simple: state.simpleMode ? '1' : '0',
     });
     if (cfg.knowledgeItems && cfg.knowledgeItems.length > 0) {
@@ -2875,8 +2782,7 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
-    const fmt = (s) =>
-      state.zhuyinUiEnabled && window.ZhuyinEngine ? window.ZhuyinEngine.toHtml(s) : esc(s);
+    const fmt = (s) => esc(s);
 
     const cardsHtml = list
       .map((item, idx) => {
@@ -3035,7 +2941,7 @@
     const msg = {
       type: 'MATH_WORDS_SYNC',
       theme: getCurrentThemeKey(),
-      zhuyin: state.zhuyinUiEnabled,
+      zhuyin: false,
       ...payload,
     };
     if (!state.mathWordsFrameReady || !dom.mathWordsFrame.contentWindow) {
@@ -3465,7 +3371,7 @@
       switchMathWordsTab('elem');
       const syncPayload = {
         theme: getCurrentThemeKey(),
-        zhuyin: state.zhuyinUiEnabled,
+        zhuyin: false,
       };
       if (isElemUnit) {
         syncPayload.unitId = unitId;
@@ -3655,8 +3561,7 @@
       if (!['g7', 'g8', 'g9', 'highschool'].includes(state.promptConfig.grade)) {
         state.promptConfig.grade = 'g8';
       }
-      // 程式啟動／重新整理（reload）時，注音內定設定為關、目標 AI 內定為 Gemini
-      state.promptConfig.zhuyinPrompt = false;
+      // 程式啟動／重新整理（reload）時，目標 AI 內定為 Gemini
       state.promptConfig.aiTarget = 'gemini';
       if (!saved._canvasFixV1) {
         state.promptConfig.promptDensity = 'compact';
@@ -4007,15 +3912,6 @@
       });
     }
 
-    if (dom.toggleZhuyinPrompt) {
-      dom.toggleZhuyinPrompt.addEventListener('change', (e) => {
-        state.promptConfig.zhuyinPrompt = e.target.checked;
-        state.userEditedPrompt = false;
-        updatePromptOutput();
-        savePreferences();
-      });
-    }
-
     dom.knowledgeChips.querySelectorAll('.knowledge-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const key = chip.dataset.knowledge;
@@ -4323,12 +4219,6 @@
       }
     });
 
-    if (dom.zhuyinToggleBtn) {
-      dom.zhuyinToggleBtn.addEventListener('click', () => {
-        applyZhuyinUi(!state.zhuyinUiEnabled, true);
-      });
-    }
-
     if (dom.themeSwitcher) {
       dom.themeSwitcher.querySelectorAll('.theme-btn').forEach((btn) => {
         btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal, true));
@@ -4349,7 +4239,6 @@
   // Init
   // --------------------------------------------------------------------------
   loadTheme();
-  loadZhuyinUi();
   loadSimpleMode();
   loadAutoVoiceCues();
   loadPreferences();
@@ -4360,6 +4249,5 @@
   updateStepper(1);
   applySimpleMode(state.simpleMode, false);
   applyAutoVoiceCues(state.autoVoiceCues, false);
-  applyZhuyinUi(state.zhuyinUiEnabled, false);
   loadMistakes();
 })();
