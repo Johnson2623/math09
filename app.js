@@ -197,6 +197,10 @@
     mathWordsFrameLoaded: false,
     mathWordsFrameReady: false,
     mathWordsPendingSync: null,
+    jhMathWordsFrameLoaded: false,
+    jhMathWordsFrameReady: false,
+    jhMathWordsPendingSync: null,
+    activeMathWordsTab: 'jh',
     userEditedPrompt: false,
   };
 
@@ -332,6 +336,8 @@
     mathWordsModal: document.getElementById('mathWordsModal'),
     closeMathWordsBtn: document.getElementById('closeMathWordsBtn'),
     toggleMathTwinsBtn: document.getElementById('toggleMathTwinsBtn'),
+    mathWordsModeTabs: document.getElementById('mathWordsModeTabs'),
+    mathWordsOpenNewTabLink: document.getElementById('mathWordsOpenNewTabLink'),
     mathWordsLadderBar: document.getElementById('mathWordsLadderBar'),
     mathWordsPrereqGroup: document.getElementById('mathWordsPrereqGroup'),
     mathWordsNextGroup: document.getElementById('mathWordsNextGroup'),
@@ -340,6 +346,7 @@
     backToMathWordsIframeBtn: document.getElementById('backToMathWordsIframeBtn'),
     mathTwinsGrid: document.getElementById('mathTwinsGrid'),
     mathWordsIframeWrap: document.getElementById('mathWordsIframeWrap'),
+    jhMathWordsFrame: document.getElementById('jhMathWordsFrame'),
     mathWordsFrame: document.getElementById('mathWordsFrame'),
     mathWordsSmartBox: document.getElementById('mathWordsSmartBox'),
     mathWordsSmartLabel: document.getElementById('mathWordsSmartLabel'),
@@ -2067,17 +2074,18 @@
       );
     }
 
-    // Linked Math-Words (看懂數學的話) Term & 108-Curriculum Misconception Check
+    // Linked Math-Words (國中 36 ＋ 國小先修 72 單元) Term & 108-Curriculum Misconception Check
     const linkedMW = cfg.linkedMathWord;
     if (linkedMW && linkedMW.title) {
+      const mwStageLabel = formatMathUnitGrade(linkedMW.grade);
       lines.push(
         '',
-        '【📘 學生剛在「看懂數學的話」查閱的數學詞語與 108 課綱迷思檢核（務必融入第 1 關圖解！）】',
-        `- 剛查閱單元：國小 ${linkedMW.grade} 年級「${linkedMW.title}」${linkedMW.term && linkedMW.term !== linkedMW.title ? `（關鍵詞：${linkedMW.term}）` : ''}`,
+        '【📘 學生剛在「數學概念圖解」查閱的單元與 108 課綱迷思檢核（務必融入第 1 關圖解！）】',
+        `- 剛查閱單元：${mwStageLabel}「${linkedMW.title}」${linkedMW.term && linkedMW.term !== linkedMW.title ? `（關鍵詞：${linkedMW.term}）` : ''}`,
         linkedMW.summary ? `- 核心觀念：${linkedMW.summary}` : '',
         linkedMW.misconception
           ? `- ⚠️ 必檢常見迷思：「${linkedMW.misconception}」→ 請在第 1 關先用簡單圖形動畫確認學生沒有掉進這個迷思陷阱，再銜接解開圖片中的原題（嚴禁暴雷原題答案）！`
-          : '- 請在第 1 關先用圖形確認學生確實理解這個數學詞語，再引導解原題！'
+          : '- 請在第 1 關先用圖形確認學生確實理解這個數學觀念，再引導解原題！'
       );
     }
 
@@ -2173,7 +2181,7 @@
     if (linkedMW && linkedMW.title) {
       out.push(
         '',
-        `【📘 先破迷思・再解題（學生剛查閱 ${linkedMW.grade} 年級「${linkedMW.title}」）】`,
+        `【📘 先破迷思・再解題（學生剛查閱 ${formatMathUnitGrade(linkedMW.grade)}「${linkedMW.title}」）】`,
         `- ⚠️ 必檢迷思：「${linkedMW.misconception || linkedMW.summary}」→ 請在第 1 關先用靜態 SVG 圖形確認學生沒有掉進這個誤解，再引導解原題！`
       );
     }
@@ -2686,7 +2694,7 @@
         const mw = item.linkedMathWord;
         const mwTag = document.createElement('span');
         mwTag.className = 'nb-mathword-tag';
-        setUiText(mwTag, `📘 ${mw.grade}年級・${mw.title}`);
+        setUiText(mwTag, `📘 ${formatMathUnitShortGrade(mw.grade)}・${mw.title}`);
         body.appendChild(mwTag);
         if (mw.misconception) {
           const mis = document.createElement('p');
@@ -2877,7 +2885,7 @@
         const note = item.confusedPart || item.wantToKnow || '請試著自己再算／回答一次，寫下解題想法！';
         const mwHtml =
           item.linkedMathWord && item.linkedMathWord.title
-            ? `<div class="sheet-mw"><strong>${fmt(`📘 對應數學詞：${item.linkedMathWord.grade}年級「${item.linkedMathWord.title}」`)}</strong>${
+            ? `<div class="sheet-mw"><strong>${fmt(`📘 對應數學概念：${formatMathUnitGrade(item.linkedMathWord.grade)}「${item.linkedMathWord.title}」`)}</strong>${
                 item.linkedMathWord.misconception
                   ? ` ｜ <span>${fmt(`⚠️ 迷思提醒口訣：${item.linkedMathWord.misconception}`)}</span>`
                   : ''
@@ -2948,17 +2956,48 @@
   }
 
   // --------------------------------------------------------------------------
-  // Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Bidirectional Integration
+  // Unified Math Concept Center (國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修)
   // --------------------------------------------------------------------------
   const MATH_WORDS_STARTERS = {
-    g7: [57, 58, 46],       // 質數與質因數、最大公因數與最小公倍數、約分擴分通分
-    g8: [62, 63, 64],       // 比與比值、正比、百分率應用
-    g9: [66, 67, 69],       // 圓周長與圓面積、扇形、柱體體積與表面積
-    highschool: [58, 62, 66],
+    g7: [100, 105, 106],        // 正負數與數線、一元一次不等式、二元一次聯立方程式
+    g8: [112, 115, 116],        // 乘法公式、畢氏定理、因式分解十字交乘
+    g9: [125, 127, 128],        // 相似三角形、圓心角圓周角、三角形三心
+    highschool: [115, 125, 129],
   };
 
   let activeMathUnitId = -1;
-  let mathTwinsBand = 'all';
+  let mathTwinsBand = 'jh';
+
+  function getAllMathUnits() {
+    if (Array.isArray(window.ALL_MATH_WORDS_INDEX)) return window.ALL_MATH_WORDS_INDEX;
+    return Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+  }
+
+  function getMathUnitByIdSafe(id) {
+    if (typeof window.getMathUnitById === 'function') return window.getMathUnitById(id);
+    return getAllMathUnits().find((u) => u.id === Number(id)) || null;
+  }
+
+  function formatMathUnitGrade(g) {
+    const n = Number(g);
+    if (n >= 7) return `國中 ${n} 年級`;
+    return `國小 ${n} 年級`;
+  }
+
+  function formatMathUnitShortGrade(g) {
+    const n = Number(g);
+    if (n === 7) return '國一';
+    if (n === 8) return '國二';
+    if (n === 9) return '國三';
+    return `國小${n}年級`;
+  }
+
+  function getDefaultJhGradeNum() {
+    const g = state.promptConfig.grade || 'g8';
+    if (g === 'g7') return 7;
+    if (g === 'g9') return 9;
+    return 8;
+  }
 
   function getDefaultMathWordsGrade() {
     const g = state.promptConfig.grade || 'g8';
@@ -2971,7 +3010,27 @@
     return t === 'mint' || t === 'contrast' ? t : 'paper';
   }
 
+  function syncJhMathWordsIframe(payload = {}) {
+    if (!dom.jhMathWordsFrame || !state.jhMathWordsFrameLoaded) return;
+    const msg = {
+      type: 'JH_MATH_WORDS_SYNC',
+      theme: getCurrentThemeKey(),
+      ...payload,
+    };
+    if (!state.jhMathWordsFrameReady || !dom.jhMathWordsFrame.contentWindow) {
+      state.jhMathWordsPendingSync = msg;
+      return;
+    }
+    try {
+      dom.jhMathWordsFrame.contentWindow.postMessage(msg, '*');
+    } catch (_) {}
+  }
+
   function syncMathWordsIframe(payload = {}) {
+    // Keep both Junior High and Elementary iframes in sync for theme/stop commands
+    if (payload.theme || payload.stop) {
+      syncJhMathWordsIframe({ theme: payload.theme || getCurrentThemeKey(), stop: !!payload.stop });
+    }
     if (!dom.mathWordsFrame || !state.mathWordsFrameLoaded) return;
     const msg = {
       type: 'MATH_WORDS_SYNC',
@@ -2990,14 +3049,13 @@
     }
   }
 
-  // #2: 72-Unit Cross-Grade Spiral Prerequisite Ladder Bar
+  // #2: 1–9 Grade Cross-Stage Spiral Prerequisite Ladder Bar (auto-updated per active unit)
   function renderMathWordsLadder(unitId) {
     activeMathUnitId = Number.isInteger(unitId) ? unitId : -1;
     if (!dom.mathWordsLadderBar || !dom.mathWordsPrereqGroup || !dom.mathWordsNextGroup) return;
-    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
     const ladder = window.MATH_WORDS_LADDER || {};
     const entry = ladder[activeMathUnitId];
-    const isTwinsOpen = dom.mathWordsTwinsView && !dom.mathWordsTwinsView.classList.contains('is-hidden');
+    const isTwinsOpen = state.activeMathWordsTab === 'twins';
 
     if (isTwinsOpen || activeMathUnitId < 0 || !entry || (!entry.prereqs.length && !entry.next.length)) {
       dom.mathWordsLadderBar.classList.add('is-hidden');
@@ -3011,17 +3069,17 @@
     if (entry.prereqs.length > 0) {
       const lbl = document.createElement('span');
       lbl.className = 'ladder-label';
-      setUiText(lbl, '⬅️ 霧煞煞先回顧基礎：');
+      setUiText(lbl, activeMathUnitId >= 100 ? '⬅️ 霧煞煞先回顧先修基礎：' : '⬅️ 霧煞煞先回顧基礎：');
       dom.mathWordsPrereqGroup.appendChild(lbl);
       entry.prereqs.forEach((pid) => {
-        const u = idx[pid];
+        const u = getMathUnitByIdSafe(pid);
         if (!u) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ladder-pill';
         btn.dataset.ladderUnitId = String(u.id);
-        btn.title = `${u.grade} 年級「${u.title}」：${u.summary || ''}`;
-        setUiText(btn, `${u.grade}年級・${u.title}`);
+        btn.title = `${formatMathUnitGrade(u.grade)}「${u.title}」：${u.summary || ''}`;
+        setUiText(btn, `${formatMathUnitShortGrade(u.grade)}・${u.title}`);
         btn.addEventListener('click', () => openMathWordsDrawer({ unitId: u.id, term: u.title }));
         dom.mathWordsPrereqGroup.appendChild(btn);
       });
@@ -3030,28 +3088,28 @@
     if (entry.next.length > 0) {
       const lbl = document.createElement('span');
       lbl.className = 'ladder-label';
-      setUiText(lbl, '➡️ 學會後可挑戰：');
+      setUiText(lbl, activeMathUnitId < 100 ? '➡️ 學會後銜接進階／國中：' : '➡️ 學會後可挑戰：');
       dom.mathWordsNextGroup.appendChild(lbl);
       entry.next.forEach((nid) => {
-        const u = idx[nid];
+        const u = getMathUnitByIdSafe(nid);
         if (!u) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ladder-pill is-next';
         btn.dataset.ladderUnitId = String(u.id);
-        btn.title = `${u.grade} 年級「${u.title}」：${u.summary || ''}`;
-        setUiText(btn, `${u.grade}年級・${u.title}`);
+        btn.title = `${formatMathUnitGrade(u.grade)}「${u.title}」：${u.summary || ''}`;
+        setUiText(btn, `${formatMathUnitShortGrade(u.grade)}・${u.title}`);
         btn.addEventListener('click', () => openMathWordsDrawer({ unitId: u.id, term: u.title }));
         dom.mathWordsNextGroup.appendChild(btn);
       });
     }
   }
 
-  // #1: 12 Pairs of Easily Confused Math Words Side-by-Side Comparison View
-  function renderMathTwinsGrid(band = 'all', highlightTwinId = '') {
+  // #1: 24 Pairs of Easily Confused Math Words Side-by-Side Comparison View (JH 12 + Elem 12)
+  function renderMathTwinsGrid(band = 'jh', highlightTwinId = '') {
     if (!dom.mathTwinsGrid) return;
     const twins = Array.isArray(window.MATH_WORDS_TWINS) ? window.MATH_WORDS_TWINS : [];
-    mathTwinsBand = band || 'all';
+    mathTwinsBand = band || 'jh';
 
     if (dom.mathTwinsFilterGroup) {
       dom.mathTwinsFilterGroup.querySelectorAll('.twins-filter-btn').forEach((b) => {
@@ -3059,7 +3117,12 @@
       });
     }
 
-    const filtered = mathTwinsBand === 'all' ? twins : twins.filter((t) => t.band === mathTwinsBand);
+    const filtered = twins.filter((t) => {
+      if (mathTwinsBand === 'all') return true;
+      if (mathTwinsBand === 'jh') return ['g7', 'g8', 'g9'].includes(t.band);
+      if (mathTwinsBand === 'elem') return ['low', 'mid', 'high'].includes(t.band);
+      return t.band === mathTwinsBand;
+    });
     dom.mathTwinsGrid.innerHTML = '';
 
     let highlightEl = null;
@@ -3140,11 +3203,10 @@
       sendBtn.className = 'btn btn-cobalt';
       setUiText(sendBtn, '✨ 帶這組迷思回主畫面問 Gemini');
       sendBtn.addEventListener('click', () => {
-        const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
-        const unit = idx[twin.left.unitId] || { id: twin.left.unitId, grade: getDefaultMathWordsGrade() };
+        const unit = getMathUnitByIdSafe(twin.left.unitId) || { id: twin.left.unitId, grade: getDefaultJhGradeNum() };
         applyMathWordFromIframe({
           id: twin.left.unitId,
-          grade: unit.grade || getDefaultMathWordsGrade(),
+          grade: unit.grade || getDefaultJhGradeNum(),
           title: twin.title,
           term: twin.title,
           summary: twin.mantra,
@@ -3167,31 +3229,66 @@
     }
   }
 
-  function setMathWordsTwinsMode(show, band = null, highlightTwinId = '') {
-    if (!dom.mathWordsTwinsView || !dom.mathWordsIframeWrap) return;
-    const isShow = !!show;
-    dom.mathWordsTwinsView.classList.toggle('is-hidden', !isShow);
-    dom.mathWordsIframeWrap.classList.toggle('is-hidden', isShow);
-    if (dom.toggleMathTwinsBtn) {
-      dom.toggleMathTwinsBtn.classList.toggle('is-active', isShow);
-      dom.toggleMathTwinsBtn.setAttribute('aria-pressed', String(isShow));
-      setUiText(dom.toggleMathTwinsBtn, isShow ? '📘 回到 72 單元詞典' : '⚡ 12 對易混詞比一比');
+  function switchMathWordsTab(tab, { band = null, highlightTwinId = '' } = {}) {
+    const valid = ['jh', 'elem', 'twins'].includes(tab) ? tab : 'jh';
+    state.activeMathWordsTab = valid;
+
+    if (dom.mathWordsModeTabs) {
+      dom.mathWordsModeTabs.querySelectorAll('.mw-mode-tab').forEach((btn) => {
+        const on = btn.dataset.mwTab === valid;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
     }
-    if (isShow) {
+
+    const isTwins = valid === 'twins';
+    if (dom.mathWordsTwinsView) dom.mathWordsTwinsView.classList.toggle('is-hidden', !isTwins);
+    if (dom.mathWordsIframeWrap) dom.mathWordsIframeWrap.classList.toggle('is-hidden', isTwins);
+    if (dom.jhMathWordsFrame) dom.jhMathWordsFrame.classList.toggle('is-hidden', valid !== 'jh');
+    if (dom.mathWordsFrame) dom.mathWordsFrame.classList.toggle('is-hidden', valid !== 'elem');
+
+    if (dom.mathWordsOpenNewTabLink) {
+      dom.mathWordsOpenNewTabLink.href = valid === 'elem' ? 'math-words.html' : 'jh-math-words.html';
+    }
+    if (dom.toggleMathTwinsBtn) {
+      dom.toggleMathTwinsBtn.classList.toggle('is-active', isTwins);
+      dom.toggleMathTwinsBtn.setAttribute('aria-pressed', String(isTwins));
+      setUiText(dom.toggleMathTwinsBtn, isTwins ? '📐 回到國中 36 單元' : '⚡ 24 對易混詞比一比');
+    }
+
+    if (isTwins) {
       syncMathWordsIframe({ stop: true });
       if (dom.mathWordsLadderBar) dom.mathWordsLadderBar.classList.add('is-hidden');
       const targetBand = band || (highlightTwinId ? 'all' : mathTwinsBand);
       renderMathTwinsGrid(targetBand, highlightTwinId);
+    } else if (valid === 'jh') {
+      syncMathWordsIframe({ stop: true });
+      if (!state.jhMathWordsFrameLoaded && dom.jhMathWordsFrame) {
+        state.jhMathWordsFrameLoaded = true;
+        state.jhMathWordsFrameReady = false;
+        dom.jhMathWordsFrame.src = 'jh-math-words.html';
+      }
+      renderMathWordsLadder(activeMathUnitId >= 100 ? activeMathUnitId : -1);
     } else {
-      renderMathWordsLadder(activeMathUnitId);
+      syncJhMathWordsIframe({ stop: true });
+      if (!state.mathWordsFrameLoaded && dom.mathWordsFrame) {
+        state.mathWordsFrameLoaded = true;
+        state.mathWordsFrameReady = false;
+        dom.mathWordsFrame.src = 'math-words.html';
+      }
+      renderMathWordsLadder(activeMathUnitId >= 0 && activeMathUnitId < 100 ? activeMathUnitId : -1);
     }
   }
 
-  function openMathTwinsDrawer({ band = 'all', highlightTwinId = '' } = {}) {
+  function setMathWordsTwinsMode(show, band = null, highlightTwinId = '') {
+    switchMathWordsTab(show ? 'twins' : 'jh', { band, highlightTwinId });
+  }
+
+  function openMathTwinsDrawer({ band = 'jh', highlightTwinId = '' } = {}) {
     if (!dom.mathWordsModal) return;
     stopSpeaking();
     dom.mathWordsModal.classList.remove('is-hidden');
-    setMathWordsTwinsMode(true, band, highlightTwinId);
+    switchMathWordsTab('twins', { band, highlightTwinId });
   }
 
   // #3: Word-Problem Sentence Math-Word Highlighter
@@ -3205,7 +3302,7 @@
     }
 
     const traps = Array.isArray(window.MATH_WORDS_TRAPS) ? window.MATH_WORDS_TRAPS : [];
-    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    const idx = getAllMathUnits();
 
     // Build non-overlapping match spans: prioritize Traps > 72-Unit Concepts (>=2 chars) > Numbers+Units
     const candidates = [];
@@ -3299,7 +3396,7 @@
         btn.textContent = sp.text;
         btn.title = sp.kind === 'trap'
           ? `🔴 ${sp.note}（點擊看圖解／易混詞對比）`
-          : `🟠 ${sp.unitGrade}年級「${sp.unitTitle}」：${sp.note || '點擊看互動動畫'}`;
+          : `🟠 ${formatMathUnitGrade(sp.unitGrade)}「${sp.unitTitle}」：${sp.note || '點擊看互動動畫'}`;
         btn.addEventListener('click', () => {
           if (sp.kind === 'trap' && sp.twinId) {
             openMathTwinsDrawer({ band: 'all', highlightTwinId: sp.twinId });
@@ -3336,33 +3433,57 @@
     }
   }
 
-  function openMathWordsDrawer({ unitId = null, term = '', grade = null, query = '' } = {}) {
-    if (!dom.mathWordsModal || !dom.mathWordsFrame) return;
+  function openMathWordsDrawer({ unitId = null, term = '', grade = null, query = '', tab = null } = {}) {
+    if (!dom.mathWordsModal) return;
     stopSpeaking();
     dom.mathWordsModal.classList.remove('is-hidden');
-    setMathWordsTwinsMode(false);
 
-    const syncPayload = {
-      theme: getCurrentThemeKey(),
-      zhuyin: state.zhuyinUiEnabled,
-    };
-    if (Number.isInteger(unitId) && unitId >= 0) {
-      syncPayload.unitId = unitId;
-      if (term) syncPayload.term = term;
-      renderMathWordsLadder(unitId);
-    } else {
-      syncPayload.grade = Number.isInteger(grade) ? grade : getDefaultMathWordsGrade();
-      if (query) syncPayload.query = query;
-      renderMathWordsLadder(-1);
-    }
+    const isElemUnit = Number.isInteger(unitId) && unitId >= 0 && unitId < 100;
+    const isJhUnit = Number.isInteger(unitId) && unitId >= 100;
+    const targetTab = tab || (isElemUnit ? 'elem' : isJhUnit ? 'jh' : (Number.isInteger(grade) && grade <= 6 ? 'elem' : 'jh'));
 
-    if (!state.mathWordsFrameLoaded) {
-      state.mathWordsFrameLoaded = true;
-      state.mathWordsFrameReady = false;
-      state.mathWordsPendingSync = { type: 'MATH_WORDS_SYNC', ...syncPayload };
-      dom.mathWordsFrame.src = 'math-words.html';
-    } else {
-      syncMathWordsIframe(syncPayload);
+    if (targetTab === 'jh' && dom.jhMathWordsFrame) {
+      switchMathWordsTab('jh');
+      const syncPayload = { theme: getCurrentThemeKey() };
+      if (isJhUnit) {
+        syncPayload.unitId = unitId;
+        renderMathWordsLadder(unitId);
+      } else {
+        syncPayload.grade = Number.isInteger(grade) && grade >= 7 ? grade : getDefaultJhGradeNum();
+        if (query) syncPayload.query = query;
+        renderMathWordsLadder(-1);
+      }
+      if (!state.jhMathWordsFrameLoaded) {
+        state.jhMathWordsFrameLoaded = true;
+        state.jhMathWordsFrameReady = false;
+        state.jhMathWordsPendingSync = { type: 'JH_MATH_WORDS_SYNC', ...syncPayload };
+        dom.jhMathWordsFrame.src = 'jh-math-words.html';
+      } else {
+        syncJhMathWordsIframe(syncPayload);
+      }
+    } else if (dom.mathWordsFrame) {
+      switchMathWordsTab('elem');
+      const syncPayload = {
+        theme: getCurrentThemeKey(),
+        zhuyin: state.zhuyinUiEnabled,
+      };
+      if (isElemUnit) {
+        syncPayload.unitId = unitId;
+        if (term) syncPayload.term = term;
+        renderMathWordsLadder(unitId);
+      } else {
+        syncPayload.grade = Number.isInteger(grade) && grade >= 1 && grade <= 6 ? grade : getDefaultMathWordsGrade();
+        if (query) syncPayload.query = query;
+        renderMathWordsLadder(-1);
+      }
+      if (!state.mathWordsFrameLoaded) {
+        state.mathWordsFrameLoaded = true;
+        state.mathWordsFrameReady = false;
+        state.mathWordsPendingSync = { type: 'MATH_WORDS_SYNC', ...syncPayload };
+        dom.mathWordsFrame.src = 'math-words.html';
+      } else {
+        syncMathWordsIframe(syncPayload);
+      }
     }
   }
 
@@ -3381,7 +3502,7 @@
     }
     dom.linkedMathWordPill.classList.remove('is-hidden');
     const termTag = mw.term && mw.term !== mw.title ? `（${mw.term}）` : '';
-    setUiText(dom.linkedMathWordTitle, `📘 已連結數學圖解：國小 ${mw.grade} 年級「${mw.title}」${termTag}`);
+    setUiText(dom.linkedMathWordTitle, `📘 已連結數學圖解：${formatMathUnitGrade(mw.grade)}「${mw.title}」${termTag}`);
     setUiText(
       dom.linkedMathWordMiscon,
       mw.misconception
@@ -3391,13 +3512,13 @@
   }
 
   function findMatchingMathWordUnits(rawText) {
-    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    const idx = getAllMathUnits();
     if (!idx.length) return [];
     const text = String(rawText || '').trim();
     if (!text) return [];
 
     const gradePref = state.promptConfig.grade || 'g8';
-    const prefGrades = gradePref === 'g7' ? [5, 6] : [6];
+    const prefGrades = gradePref === 'g7' ? [7] : gradePref === 'g9' ? [9] : [8];
 
     const scored = [];
     for (const unit of idx) {
@@ -3415,8 +3536,9 @@
         }
       }
       if (bestLen > 0) {
+        const stageBonus = unit.grade >= 7 ? 2.5 : 0;
         const gradeBonus = prefGrades.includes(unit.grade) ? 1.5 : 0;
-        scored.push({ unit, matchedTerm, score: bestLen * 2 + gradeBonus });
+        scored.push({ unit, matchedTerm, score: bestLen * 2 + stageBonus + gradeBonus });
       }
     }
     scored.sort((a, b) => b.score - a.score);
@@ -3425,7 +3547,7 @@
 
   function renderMathWordsSmartSuggestions() {
     if (!dom.mathWordsSmartBox || !dom.mathWordsSmartChips || !dom.mathWordsSmartLabel) return;
-    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    const idx = getAllMathUnits();
     if (!idx.length) {
       dom.mathWordsSmartBox.classList.add('is-hidden');
       return;
@@ -3439,17 +3561,17 @@
     if (matches.length > 0) {
       isMatchedMode = true;
       items = matches.map((m) => ({ unit: m.unit, term: m.matchedTerm, matched: true }));
-      setUiText(dom.mathWordsSmartLabel, '✨ 偵測到關鍵數學詞！點一下直接玩對應互動動畫：');
+      setUiText(dom.mathWordsSmartLabel, '✨ 偵測到關鍵數學概念！點一下直接玩對應互動動畫：');
     } else if (
       state.promptConfig.subject === 'math' ||
       (state.promptConfig.subject === 'auto' && state.promptConfig.grade !== 'highschool')
     ) {
       const starterIds = MATH_WORDS_STARTERS[state.promptConfig.grade] || MATH_WORDS_STARTERS.g8;
       items = starterIds
-        .map((id) => idx[id])
+        .map((id) => getMathUnitByIdSafe(id))
         .filter(Boolean)
         .map((unit) => ({ unit, term: '', matched: false }));
-      setUiText(dom.mathWordsSmartLabel, '📘 國中銜接常複習的先修數學詞圖解（點一下立刻看動畫）：');
+      setUiText(dom.mathWordsSmartLabel, '📐 這個年級最常考的數學互動圖解（點一下立刻玩）：');
     } else {
       dom.mathWordsSmartBox.classList.add('is-hidden');
       return;
@@ -3464,12 +3586,12 @@
       btn.dataset.mathUnitId = String(unit.id);
       if (term) btn.dataset.mathTerm = term;
       btn.title = unit.misconception
-        ? `${unit.grade} 年級「${unit.title}」｜常見迷思：${unit.misconception}`
-        : `${unit.grade} 年級「${unit.title}」`;
+        ? `${formatMathUnitGrade(unit.grade)}「${unit.title}」｜常見迷思：${unit.misconception}`
+        : `${formatMathUnitGrade(unit.grade)}「${unit.title}」`;
 
       const gradeTag = document.createElement('span');
       gradeTag.className = 'math-words-smart-chip-grade';
-      gradeTag.textContent = `${unit.grade}年級`;
+      gradeTag.textContent = formatMathUnitShortGrade(unit.grade);
       const labelSpan = document.createElement('span');
       const chipText = isMatchedMode && term && term !== unit.title
         ? `${unit.title}・${term} ▶`
@@ -3487,9 +3609,10 @@
 
   function applyMathWordFromIframe(payload) {
     if (!payload || !payload.title) return;
+    const gNum = Number(payload.grade) || getDefaultJhGradeNum();
     state.promptConfig.linkedMathWord = {
       id: payload.id,
-      grade: Number(payload.grade) || getDefaultMathWordsGrade(),
+      grade: gNum,
       title: String(payload.title),
       term: String(payload.term || payload.title),
       summary: String(payload.summary || ''),
@@ -3497,7 +3620,7 @@
       example: String(payload.example || ''),
     };
 
-    const phrase = `我對國小 ${state.promptConfig.linkedMathWord.grade} 年級的「${state.promptConfig.linkedMathWord.title}」這個數學詞語還想更清楚了解。`;
+    const phrase = `我對${formatMathUnitGrade(gNum)}的「${state.promptConfig.linkedMathWord.title}」這個數學觀念還想更清楚了解。`;
     const cur = (state.promptConfig.confusedPart || '').trim();
     if (!cur.includes(state.promptConfig.linkedMathWord.title)) {
       state.promptConfig.confusedPart = cur ? `${cur} ${phrase}` : phrase;
@@ -4114,50 +4237,53 @@
       dom.printMistakesBtn.addEventListener('click', printMistakeReviewSheet);
     }
 
-    // Math-Words (看懂數學的話 1-6 年級 72 單元互動詞典) Drawer & Bidirectional postMessage Bridge
+    // Unified Math Concept Center (國中 36 單元 ＋ 國小 72 單元先修 ＋ 24 對易混詞) Drawer & postMessage Bridge
     if (dom.openMathWordsBtn) {
-      dom.openMathWordsBtn.addEventListener('click', () => openMathWordsDrawer());
+      dom.openMathWordsBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
     }
     if (dom.openMathWordsInlineBtn) {
-      dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer());
+      dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
     }
     if (dom.openMathTwinsInlineBtn) {
       dom.openMathTwinsInlineBtn.addEventListener('click', () => {
         const g = state.promptConfig.grade;
-        const band = g === 'highschool' ? 'all' : 'high';
+        const band = ['g7', 'g8', 'g9'].includes(g) ? g : 'jh';
         openMathTwinsDrawer({ band });
       });
     }
     if (dom.openMathWordsSmartMoreBtn) {
-      dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer());
+      dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
+    }
+    if (dom.mathWordsModeTabs) {
+      dom.mathWordsModeTabs.querySelectorAll('.mw-mode-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.mwTab || 'jh';
+          if (tab === 'twins') {
+            switchMathWordsTab('twins', { band: mathTwinsBand || 'jh' });
+          } else {
+            openMathWordsDrawer({ tab });
+          }
+        });
+      });
     }
     if (dom.toggleMathTwinsBtn) {
       dom.toggleMathTwinsBtn.addEventListener('click', () => {
-        const isCurrentlyOpen = dom.mathWordsTwinsView && !dom.mathWordsTwinsView.classList.contains('is-hidden');
-        if (isCurrentlyOpen) {
-          if (!state.mathWordsFrameLoaded) {
-            openMathWordsDrawer();
-          } else {
-            setMathWordsTwinsMode(false);
-          }
+        if (state.activeMathWordsTab === 'twins') {
+          openMathWordsDrawer({ tab: 'jh' });
         } else {
-          setMathWordsTwinsMode(true, mathTwinsBand);
+          switchMathWordsTab('twins', { band: mathTwinsBand || 'jh' });
         }
       });
     }
     if (dom.backToMathWordsIframeBtn) {
       dom.backToMathWordsIframeBtn.addEventListener('click', () => {
-        if (!state.mathWordsFrameLoaded) {
-          openMathWordsDrawer();
-        } else {
-          setMathWordsTwinsMode(false);
-        }
+        openMathWordsDrawer({ tab: 'jh' });
       });
     }
     if (dom.mathTwinsFilterGroup) {
       dom.mathTwinsFilterGroup.querySelectorAll('.twins-filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          renderMathTwinsGrid(btn.dataset.twinBand || 'all');
+          renderMathTwinsGrid(btn.dataset.twinBand || 'jh');
         });
       });
     }
@@ -4172,7 +4298,17 @@
     window.addEventListener('message', (ev) => {
       const msg = ev && ev.data;
       if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'MATH_WORDS_READY') {
+      if (msg.type === 'JH_MATH_WORDS_READY') {
+        state.jhMathWordsFrameReady = true;
+        if (state.jhMathWordsPendingSync && dom.jhMathWordsFrame && dom.jhMathWordsFrame.contentWindow) {
+          try {
+            dom.jhMathWordsFrame.contentWindow.postMessage(state.jhMathWordsPendingSync, '*');
+          } catch (_) {}
+          state.jhMathWordsPendingSync = null;
+        }
+      } else if (msg.type === 'JH_MATH_WORDS_UNIT_CHANGED') {
+        renderMathWordsLadder(Number.isInteger(msg.unitId) ? msg.unitId : -1);
+      } else if (msg.type === 'MATH_WORDS_READY') {
         state.mathWordsFrameReady = true;
         if (state.mathWordsPendingSync && dom.mathWordsFrame && dom.mathWordsFrame.contentWindow) {
           try {

@@ -46,8 +46,8 @@
         <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習進度">
           📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge" data-no-zhuyin="true">0</span>
         </button>
-        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元基礎概念補底圖解詞典">
-          📘 數學基礎圖解
+        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修，共 108 單元互動圖解詞典">
+          📘 數學概念圖解
         </button>
         <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
           <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="清爽學院藍白筆記配色">📘 學院</button>
@@ -609,15 +609,15 @@
             <div class="knowledge-box">
               <div class="math-words-inline-bar">
                 <div class="math-words-inline-left">
-                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！快速回顧國小 1–6 年級 72 個數學先修基礎詞語動畫（補底銜接國中）">
-                    📘 打開「數學基礎概念圖解」（72 單元先修補底）
+                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接互動玩懂國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修動畫">
+                    📘 打開「數學概念圖解」（國中 36＋先修 72＝108 單元）
                   </button>
-                  <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排複習最容易搞混的 12 對基礎數學詞（如因數vs倍數、體積vs容積、比vs比值）">
-                    ⚡ 12 對易混詞比一比
+                  <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排看懂國中必考 12 對＋國小先修 12 對易混詞（如 (-3)² vs -3²、全等 vs 相似、外心/內心/重心）">
+                    ⚡ 24 對易混詞比一比
                   </button>
-                  <span class="math-words-inline-desc">國中數學忘記國小先修定義（分數、比率、因倍數、圓面積）？先玩離線圖解，查完一鍵帶回問 Gemini！</span>
+                  <span class="math-words-inline-desc">卡在畢氏定理、圓周角、因式分解、三心或忘記國小先修定義？先玩離線互動圖解，查完一鍵帶回問 Gemini！</span>
                 </div>
-                <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用數學基礎圖解詞典">🔊 詞典怎麼用</button>
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用數學概念圖解詞典">🔊 詞典怎麼用</button>
               </div>
               <div class="knowledge-chips" id="knowledgeChips" role="group" aria-label="知識急救站可點選項目">
                 <button type="button" class="knowledge-chip is-selected" data-knowledge="prereq" aria-pressed="true">
@@ -690,25 +690,25 @@
                 </div>
               </div>
 
-              <!-- #3: Word-Problem Sentence Math-Word Highlighter -->
-              <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學先修詞">
+              <!-- #3: Word-Problem Sentence Math-Word Highlighter (Grade 1-9 + CAP Traps) -->
+              <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學概念與會考陷阱詞">
                 <div class="sentence-scan-head">
-                  <span>🔍 句子自動抓數學先修詞（🔵數量 🟠數學詞 🔴陷阱詞，點字即開動畫補底）</span>
+                  <span>🔍 句子自動抓數學詞（🔵數量 🟠國中小概念詞 🔴會考陷阱詞，點字即開互動動畫）</span>
                   <div class="sentence-demo-row">
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="將 36 和 48 做質因數分解，求最大公因數與最小公倍數，1 是質數嗎？">試試：國一先修</button>
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="某商品原價 800 元打八折，兩量成正比時，比與比值的順序可以顛倒嗎？">試試：國二銜接</button>
-                    <button type="button" class="sentence-demo-btn" data-demo-sentence="半徑 6 公分、圓心角 120 度的扇形面積與柱體表面積、容積要怎麼區分？">試試：國三複習</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="解 -2x 不超過 6 時同除負數要變號嗎？還有 (-3)² 和 -3²、相反數與倒數差在哪？">試試：國一</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="展開 (a+b)² 常漏掉什麼？另外 9 的平方根、因式分解和判別式無實數解怎麼判斷？">試試：國二</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="相似三角形邊長比 2:3 面積比是多少？圓周角、圓心角與外心、內心、重心怎麼區分？">試試：國三</button>
                   </div>
                 </div>
                 <div id="sentenceHighlightOut" class="sentence-highlight-out is-hidden"></div>
                 <div id="sentenceTrapNotes" class="sentence-trap-notes is-hidden"></div>
               </div>
 
-              <!-- Smart 72-Unit Math-Words Instant Recommendation Chips -->
-              <div id="mathWordsSmartBox" class="math-words-smart-box is-hidden" aria-label="推薦的數學基礎圖解互動動畫">
+              <!-- Smart 108-Unit Math-Words Instant Recommendation Chips -->
+              <div id="mathWordsSmartBox" class="math-words-smart-box is-hidden" aria-label="推薦的數學概念圖解互動動畫">
                 <div class="math-words-smart-head">
-                  <span id="mathWordsSmartLabel">✨ 相關數學基礎圖解動畫（點一下直接玩）：</span>
-                  <button type="button" id="openMathWordsSmartMoreBtn" class="mini-voice-btn" title="瀏覽全部 1–6 年級 72 個數學基礎圖解單元">📘 瀏覽全部 72 單元</button>
+                  <span id="mathWordsSmartLabel">✨ 相關數學概念圖解動畫（點一下直接玩）：</span>
+                  <button type="button" id="openMathWordsSmartMoreBtn" class="mini-voice-btn" title="瀏覽國中 36 單元＋國小 72 單元共 108 個數學圖解單元">📘 瀏覽全部 108 單元</button>
                 </div>
                 <div id="mathWordsSmartChips" class="math-words-smart-chips"></div>
               </div>
@@ -912,8 +912,8 @@
               <p>內建多段真人 MP3 語音導覽（步驟說明、修圖工具、知識急救站、錯題本、貼到 Gemini 教學與星星鼓勵）並搭配瀏覽器中文語音即時朗讀 6 題國中範例題與歡迎導覽，免 API Key、不上傳個資！</p>
             </div>
             <div class="manual-card">
-              <strong>📘 數學基礎概念圖解（1–6 年級 72 單元先修補底）</strong>
-              <p>國中數學卡在先修定義（如質因數、比與比值、正比、體積容積、扇形面積）？內建 72 單元離線動畫、<strong>「⚡ 12 對易混詞比一比」</strong>、<strong>「🪜 跨年級先修階梯」</strong>與第 7 區 <strong>「🔍 句子抓數學先修詞」</strong>，查完可一鍵帶回 Gemini 第 1 關破迷思！</p>
+              <strong>📘 數學概念圖解中心（國中 36＋國小先修 72＝108 單元）</strong>
+              <p>內建<strong>國中 7–9 年級 36 單元離線互動 SVG 動畫</strong>（含滑桿調參、10 秒迷思快測）與<strong>國小 1–6 年級 72 單元先修補底</strong>，並打通<strong>「🪜 1–9 年級跨學段先修階梯」</strong>、<strong>「⚡ 24 對易混詞比一比（國中 12＋國小 12）」</strong>與第 7 區 <strong>「🔍 會考陷阱詞句子掃描」</strong>，查完一鍵帶回 Gemini 第 1 關破迷思！</p>
             </div>
             <div class="manual-card">
               <strong>🎯 極簡專注模式 ＋ 選用 ㄅㄆㄇ 字右直排注音</strong>
@@ -1026,44 +1026,54 @@
     </div>
   </div>
 
-  <!-- Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Embedded Drawer Modal -->
+  <!-- Unified Math Concept Center (國中 7-9 年級 36 單元 ＋ 國小 1-6 年級 72 單元先修 ＋ 24 對易混詞) -->
   <div id="mathWordsModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="mathWordsModalTitle">
     <div class="modal-card math-words-modal-card">
       <div class="math-words-modal-head">
         <div class="math-words-modal-title">
-          <h3 id="mathWordsModalTitle">📘 數學基礎概念圖解｜1–6 年級 72 單元先修補底詞典</h3>
-          <span class="math-words-modal-sub">先複習國小核心定義與易混觀念，按底部黃色按鈕即可把「詞語＋常見迷思」一鍵帶回主畫面配考卷問 Gemini！</span>
+          <h3 id="mathWordsModalTitle">📘 數學概念圖解中心｜國中 36 單元 ＋ 國小先修 72 單元（共 108 單元）</h3>
+          <span class="math-words-modal-sub">動手調參數看懂原理與常見迷思，按底部黃色按鈕一鍵帶回主畫面配考卷問 Gemini！</span>
         </div>
         <div class="modal-head-actions">
-          <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較最容易搞混的 12 對基礎數學詞">⚡ 12 對易混詞比一比</button>
-          <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用這本數學基礎圖解詞典">🔊 詞典怎麼用</button>
-          <a href="math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟獨立版數學基礎概念詞典">↗ 新分頁開啟</a>
+          <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較國中 12 對＋國小 12 對共 24 對易混詞">⚡ 24 對易混詞比一比</button>
+          <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用數學概念圖解詞典">🔊 詞典怎麼用</button>
+          <a id="mathWordsOpenNewTabLink" href="jh-math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟目前數學圖解詞典">↗ 新分頁開啟</a>
           <button type="button" id="closeMathWordsBtn" class="btn btn-ghost btn-sm" aria-label="關閉數學詞典">✕</button>
         </div>
       </div>
 
-      <!-- #2: 72-Unit Spiral Prerequisite Ladder Bar (auto-updated per active unit) -->
-      <div id="mathWordsLadderBar" class="math-words-ladder-bar is-hidden" aria-label="跨年級先修與進階學習階梯">
+      <!-- 3-Tab Mode Switcher (JH 36 Units / Elem 72 Prereq Units / 24 Twin Pairs) -->
+      <div id="mathWordsModeTabs" class="math-words-mode-tabs" role="tablist" aria-label="數學圖解模式切換">
+        <button type="button" class="mw-mode-tab is-active" role="tab" aria-selected="true" data-mw-tab="jh">📐 國中 7–9 年級（36 單元動畫）</button>
+        <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="elem">📘 國小 1–6 年級（72 單元先修補底）</button>
+        <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="twins">⚡ 24 對易混詞比一比</button>
+      </div>
+
+      <!-- #2: 1–9 Grade Cross-Stage Spiral Prerequisite Ladder Bar (auto-updated per active unit) -->
+      <div id="mathWordsLadderBar" class="math-words-ladder-bar is-hidden" aria-label="1–9 年級跨學段先修與進階學習階梯">
         <div id="mathWordsPrereqGroup" class="ladder-group"></div>
         <div id="mathWordsNextGroup" class="ladder-group"></div>
       </div>
 
-      <!-- #1: 12 Pairs of Easily Confused Math Words Side-by-Side Comparison View -->
-      <div id="mathWordsTwinsView" class="math-words-twins-view is-hidden" aria-label="國小最容易搞混的 12 對數學詞比一比">
+      <!-- #1: 24 Pairs of Easily Confused Math Words Side-by-Side Comparison View (JH 12 + Elem 12) -->
+      <div id="mathWordsTwinsView" class="math-words-twins-view is-hidden" aria-label="國中小最容易搞混的 24 對數學詞比一比">
         <div class="twins-toolbar">
           <div class="twins-filter-group" id="mathTwinsFilterGroup" role="group" aria-label="依年段篩選易混詞">
-            <button type="button" class="twins-filter-btn is-active" data-twin-band="all">全部 12 對</button>
-            <button type="button" class="twins-filter-btn" data-twin-band="low">低年級（1–2）</button>
-            <button type="button" class="twins-filter-btn" data-twin-band="mid">中年級（3–4）</button>
-            <button type="button" class="twins-filter-btn" data-twin-band="high">高年級（5–6）</button>
+            <button type="button" class="twins-filter-btn is-active" data-twin-band="jh">國中必考 12 對</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="g7">國一（4）</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="g8">國二（4）</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="g9">國三會考（4）</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="elem">國小先修 12 對</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="all">全部 24 對</button>
           </div>
-          <button type="button" id="backToMathWordsIframeBtn" class="btn btn-secondary btn-sm">← 回到 72 單元互動詞典</button>
+          <button type="button" id="backToMathWordsIframeBtn" class="btn btn-secondary btn-sm">← 回到國中 36 單元動畫</button>
         </div>
         <div id="mathTwinsGrid" class="twins-grid"></div>
       </div>
 
       <div id="mathWordsIframeWrap" class="math-words-iframe-wrap">
-        <iframe id="mathWordsFrame" class="math-words-iframe" title="看懂數學的話 1–6 年級互動圖解詞典"></iframe>
+        <iframe id="jhMathWordsFrame" class="math-words-iframe" title="國中數學概念圖解 7–9 年級 36 單元互動動畫詞典"></iframe>
+        <iframe id="mathWordsFrame" class="math-words-iframe is-hidden" title="數學先修補底 1–6 年級 72 單元互動圖解詞典"></iframe>
       </div>
     </div>
   </div>
@@ -1073,6 +1083,7 @@
 
   <script src="zhuyin.js"></script>
   <script src="math-words-index.js"></script>
+  <script src="jh-math-words-index.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
