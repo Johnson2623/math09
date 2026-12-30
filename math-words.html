@@ -4672,7 +4672,11 @@ function layout(){
 }
 function listen(){
  if(timer)freeze();
- if(voice681Run){stop681();return}
+ if(voice681Run||window.__elemAudio){stop681();return}
+ if(!get().use923&&guide5&&typeof guide5.i==='number'){
+  playElemGeminiVoice(guide5.i,()=>startVoice681(description()));
+  return;
+ }
  startVoice681(description())
 }
 function ask(){
@@ -4940,8 +4944,26 @@ $('prefsWord').onchange=()=>{
  app.style.fontSize=({22:'17px',26:'20px',30:'23px'})[zy961pref.size];zy961schedule();stop681()
 };
 function stop681(){
- serial++;voice681Run=null;window.speechSynthesis?.cancel();$('voiceWord').hidden=true;
+ serial++;voice681Run=null;
+ if(window.__elemAudio){try{window.__elemAudio.pause();window.__elemAudio.currentTime=0}catch(_){}window.__elemAudio=null}
+ window.speechSynthesis?.cancel();$('voiceWord').hidden=true;
  $('noticeWord').textContent='';document.body.style.paddingBottom=''
+}
+function playElemGeminiVoice(unitIdx,onFallback){
+ stop681();
+ const token=++serial;
+ try{
+  const audio=new Audio('audio/elem_units/e'+unitIdx+'.mp3');
+  const rv=+$('rateWord').value||0;
+  audio.playbackRate=rv===0.68?0.85:rv===1?1.15:1.0;
+  window.__elemAudio=audio;
+  $('voiceWord').hidden=false;$('speakingWord').textContent='Gemini 大姊姊語音';
+  document.body.style.paddingBottom='100px';
+  audio.addEventListener('ended',()=>{if(token===serial)stop681()});
+  audio.addEventListener('error',()=>{if(token===serial){stop681();if(onFallback)onFallback()}});
+  const p=audio.play();
+  if(p&&typeof p.catch==='function')p.catch(()=>{if(token===serial){stop681();if(onFallback)onFallback()}});
+ }catch(_){if(onFallback)onFallback()}
 }
 function nextVoice(d=0){
  const r=voice681Run;if(!r)return;

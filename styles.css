@@ -134,6 +134,91 @@ html[data-theme="contrast"] {
   --shadow-md: 0 4px 16px rgba(10, 16, 26, 0.12);
 }
 
+/* Night Study Dark Mode (🌙 深夜學霸護眼深色模式：低藍光暗色背景，晚自習不刺眼) */
+html[data-theme="dark"] {
+  --bg-page: #0c1322;
+  --bg-surface: #151f33;
+  --bg-subtle: #1c2942;
+  --bg-canvas: #0f172a;
+  --bg-header: rgba(12, 19, 34, 0.96);
+  --ink-primary: #e8eefc;
+  --ink-secondary: #b6c4df;
+  --ink-muted: #8496b8;
+  --border-soft: #263654;
+  --border-strong: #3b4f76;
+  --step-1: #22b8cf;
+  --step-1-hover: #3bc9db;
+  --step-1-soft: rgba(34, 184, 207, 0.16);
+  --step-2: #f59e0b;
+  --step-2-hover: #fbbf24;
+  --step-2-soft: rgba(245, 158, 11, 0.16);
+  --step-3: #818cf8;
+  --step-3-hover: #a5b4fc;
+  --step-3-soft: rgba(129, 140, 248, 0.18);
+  --accent-coral: #f87171;
+  --accent-coral-soft: rgba(248, 113, 113, 0.18);
+  --accent-slate: #94a3b8;
+  --accent-slate-soft: rgba(148, 163, 184, 0.14);
+  --subj-auto: #22b8cf;
+  --subj-math: #818cf8;
+  --subj-chinese: #f87171;
+  --subj-english: #c084fc;
+  --subj-science: #4ade80;
+  --subj-social: #fbbf24;
+  --subj-life: #38bdf8;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.58);
+}
+
+html[data-theme="dark"] .select-input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="date"] {
+  background: #0f172a;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .tool-btn,
+html[data-theme="dark"] .sample-chip,
+html[data-theme="dark"] .subject-chip,
+html[data-theme="dark"] .choice-pill,
+html[data-theme="dark"] .knowledge-chip,
+html[data-theme="dark"] .rescue-chip,
+html[data-theme="dark"] .quick-tag,
+html[data-theme="dark"] .nb-filter-btn {
+  background: #1a263f;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .choice-pill.is-selected,
+html[data-theme="dark"] .subject-chip.is-selected,
+html[data-theme="dark"] .knowledge-chip.is-selected {
+  background: rgba(129, 140, 248, 0.22);
+  border-color: var(--step-3);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .prompt-output-card,
+html[data-theme="dark"] .student-inquiry-box,
+html[data-theme="dark"] .knowledge-box,
+html[data-theme="dark"] .guide-strip,
+html[data-theme="dark"] .rescue-box,
+html[data-theme="dark"] .manual-card,
+html[data-theme="dark"] .manual-callout,
+html[data-theme="dark"] .hs-math-panel {
+  background: #131d31;
+  border-color: var(--border-strong);
+}
+html[data-theme="dark"] .toast {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1.5px solid #60a5fa;
+}
+
 *,
 *::before,
 *::after {
@@ -193,8 +278,7 @@ button {
    ========================================================================== */
 
 .app-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: var(--bg-header);
   backdrop-filter: blur(12px);
@@ -3810,4 +3894,611 @@ html[data-theme="mint"] .twin-mantra {
 }
 .math-words-iframe.is-hidden {
   display: none !important;
+}
+
+/* ==========================================================================
+   Phase 1 & 2: High School Math Engine, Dual-Crop, Spaced Repetition & Mobile Bar
+   ========================================================================== */
+.sample-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sample-band-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+}
+.sample-band-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.sample-band-tab.is-active {
+  background: var(--step-3);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 76, 192, 0.25);
+}
+
+.hs-math-panel {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--step-3);
+  background: linear-gradient(135deg, var(--step-3-soft) 0%, var(--bg-surface) 100%);
+  box-shadow: var(--shadow-sm);
+}
+.hs-math-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.hs-math-panel-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--step-3);
+}
+.hs-math-panel-badge {
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--step-3);
+  color: #fff;
+}
+.hs-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.hs-track-pill {
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.hs-track-pill small {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.hs-track-pill.is-selected {
+  border-color: var(--step-3);
+  background: var(--step-3-soft);
+  color: var(--step-3);
+}
+.hs-math-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hs-math-toggles .toggle-row {
+  padding: 7px 10px;
+  margin: 0;
+}
+
+.choice-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .choice-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+  .hs-track-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tool-btn-redink.is-active {
+  background: var(--accent-coral-soft);
+  border-color: var(--accent-coral);
+  color: var(--accent-coral);
+}
+.dual-crop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--step-3-soft);
+  color: var(--step-3);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.rescue-chip.is-hs-rescue {
+  border-color: var(--step-3);
+  background: var(--step-3-soft);
+  color: var(--step-3);
+}
+
+/* Exam Countdown & Spaced Repetition in Mistake Notebook */
+.exam-countdown-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-soft);
+}
+.exam-countdown-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.exam-days-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--step-2), #dc2626);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.exam-countdown-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.exam-input {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+.nb-due-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-left: 4px;
+}
+.nb-srs-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: var(--step-2-soft);
+  color: var(--step-2);
+}
+.nb-srs-tag.is-due {
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral);
+}
+.nb-variant-btn {
+  background: var(--step-3-soft);
+  border-color: var(--step-3);
+  color: var(--step-3);
+}
+
+/* ==========================================================================
+   Phase A / B / C: Junior High UI/UX Slimming, Sticky Canvas, Math Toolbar & Mobile Tabs
+   ========================================================================== */
+.is-hidden {
+  display: none !important;
+}
+
+/* Slim Header & Compact Theme Dropdown */
+.app-header .header-inner {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.brand-subtitle {
+  font-size: 0.78rem !important;
+}
+.theme-dropdown-wrap {
+  position: relative;
+}
+.theme-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 120;
+  min-width: 146px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.theme-dropdown-menu .theme-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+/* Compact Learning Micro-Bar + 3-Metric Study Dashboard Pills */
+.flow-cue-bar {
+  padding: 7px 14px !important;
+  margin-bottom: 12px !important;
+  min-height: 44px;
+}
+.mascot-owl-svg {
+  width: 32px !important;
+  height: 32px !important;
+}
+.color-legend {
+  display: none !important;
+}
+.study-dash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.study-dash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.study-dash-pill:hover {
+  border-color: var(--step-3);
+  color: var(--step-3);
+}
+.study-dash-pill.is-alert {
+  border-color: var(--accent-coral);
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral);
+}
+.study-dash-pill.is-accent {
+  border-color: var(--step-2);
+  background: var(--step-2-soft);
+  color: var(--step-2);
+}
+
+/* Desktop Sticky Left Column (eliminates 2,800px bottom blank space) */
+@media (min-width: 980px) {
+  .workspace-grid {
+    align-items: start;
+  }
+  #imagePanel {
+    position: sticky;
+    top: 14px;
+  }
+}
+
+/* Compact Upload Zone & Single-Row Subject Chips */
+.subject-bar {
+  padding: 10px 12px !important;
+  margin-bottom: 10px !important;
+}
+.subject-bar-head {
+  margin-bottom: 6px !important;
+}
+.upload-zone {
+  padding: 18px 16px !important;
+}
+.upload-storyboard {
+  display: none !important;
+}
+.upload-zone h3 {
+  font-size: 1.02rem !important;
+  margin: 0 0 4px !important;
+}
+.upload-hint {
+  font-size: 0.8rem !important;
+  margin-bottom: 12px !important;
+}
+
+/* Phase B: Geometry Auxiliary Dashed Line Tool & Canvas Zoom Bar */
+.tool-btn-aux.is-active {
+  background: var(--step-3-soft);
+  border-color: var(--step-3);
+  color: var(--step-3);
+}
+.canvas-zoom-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+.canvas-zoom-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.canvas-zoom-btn.is-active {
+  background: var(--step-1);
+  color: #fff;
+}
+.canvas-stage.is-zoomed {
+  overflow: auto !important;
+  max-height: 460px;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+
+/* Phase B: 4 Junior High Math Situation Quick Cards */
+.jh-situation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.jh-sit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: inherit;
+}
+.jh-sit-card strong {
+  font-size: 0.83rem;
+}
+.jh-sit-card span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+.jh-sit-card:hover {
+  border-color: var(--step-3);
+}
+.jh-sit-card.is-selected {
+  border-color: var(--step-3);
+  background: var(--step-3-soft);
+  box-shadow: 0 2px 8px rgba(59, 76, 192, 0.16);
+}
+html[data-theme="dark"] .jh-sit-card {
+  background: #1a263f;
+}
+html[data-theme="dark"] .jh-sit-card.is-selected {
+  background: rgba(129, 140, 248, 0.24);
+  color: #fff;
+}
+
+/* Phase B: Junior High Math Symbol Quick-Insert Bar */
+.math-symbol-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.math-sym-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-right: 2px;
+}
+.math-sym-btn {
+  padding: 2px 7px;
+  min-width: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--step-3);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.math-sym-btn:hover {
+  background: var(--step-3);
+  border-color: var(--step-3);
+  color: #fff;
+}
+html[data-theme="dark"] .math-sym-btn {
+  background: #1a263f;
+  color: #a5b4fc;
+}
+
+/* Phase A: Collapsible Prompt Preview Summary Bar */
+.prompt-collapse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  margin: 8px 0 10px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+/* Phase A: 3-Step Gemini Launch HUD Card */
+.gemini-hud-backdrop {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 1200;
+  max-width: 390px;
+  width: calc(100vw - 28px);
+}
+.gemini-hud-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--step-3);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.34);
+  animation: hudSlideIn 220ms ease-out;
+}
+@keyframes hudSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gemini-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gemini-hud-head strong {
+  font-size: 0.92rem;
+  color: var(--step-3);
+}
+.gemini-hud-steps {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+.gemini-hud-steps li {
+  margin-bottom: 4px;
+}
+.gemini-hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Phase C: Mobile 3-Step Wizard Tabs (First screen immediately shows Photo/Upload!) */
+.mobile-step-tabs {
+  display: none;
+}
+@media (max-width: 768px) {
+  .app-header .brand-subtitle,
+  .app-header .stepper,
+  .flow-cue-bar {
+    display: none !important;
+  }
+  .app-header .header-inner {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  .app-header h1 {
+    font-size: 1rem !important;
+  }
+  .mobile-step-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 4px;
+    background: var(--bg-subtle);
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+  }
+  .mobile-step-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 7px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mobile-step-tab.is-active {
+    background: var(--step-3);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59, 76, 192, 0.24);
+  }
+  body[data-mobile-tab="photo"] #promptPanel {
+    display: none !important;
+  }
+  body[data-mobile-tab="setup"] #imagePanel,
+  body[data-mobile-tab="launch"] #imagePanel {
+    display: none !important;
+  }
+  body[data-mobile-tab="setup"] .mobile-launch-only {
+    display: none !important;
+  }
+  body[data-mobile-tab="launch"] .mobile-setup-only {
+    display: none !important;
+  }
+  .gemini-hud-backdrop {
+    bottom: 76px;
+    right: 12px;
+  }
+}
+.mobile-quick-bar {
+  display: none;
+}
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 72px;
+  }
+  .mobile-quick-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-header);
+    backdrop-filter: blur(12px);
+    border-top: 1.5px solid var(--border-strong);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
+  }
+  .mobile-quick-bar .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 0.86rem;
+  }
 }

@@ -13,7 +13,7 @@
 2. **學院藍白／青瓷護眼視覺配色 ＋ 🎯 極簡專注模式 ＋ 語音導覽**
    - 專為國中生打造的 **「📘 學院藍白（深海青／琥珀橘／學院靛藍）」**、**「🌿 青瓷護眼」**、**「👁️ 高對比」** 三種護眼色彩管理模式，一眼看懂步驟狀態。
    - 支援一鍵切換 **「🎯 極簡專注模式」** 收合進階參數專注刷題。
-   - 內建共用步驟與修圖工具真人 MP3 語音，並搭配瀏覽器 `zh-TW` 語音即時朗讀 6 題國中範例題與歡迎導覽（亦可透過 `scripts/generate_voices.mjs` 離線重錄完整國中 MP3 語音包）。
+   - 全站內建 **Google Gemini 3.8 Flash TTS（`gemini-3.8-flash-tts`、`Aoede` 台灣大姊姊聲線、`zh-TW`、EBU R128 `-16 LUFS` 響度正規化）**離線 MP3 真人語音包（含主程式與手冊全部 31 段語音，以及數學概念圖解中心單元朗讀與倍速控制；亦可透過 `scripts/generate_voices.mjs` 與 `scripts/generate_all_unit_voices.mjs` 離線重錄或續傳補齊）。
 3. **📘 內建《數學概念圖解中心》國中 36 單元 ＋ 國小先修 72 單元（共 108 單元離線互動動畫）**（`jh-math-words.html`、`jh-math-words-index.js`、`math-words.html`、`math-words-index.js`）
    - **三分頁整合抽屜**：預設開啟 **📐 國中 7–9 年級 36 單元互動 SVG 動畫**（涵蓋正負數、科學記號、不等式變號、聯立方程式、乘法公式、畢氏定理、十字交乘、判別式、全等 SSA 反例、相似形、圓周角、三心、二次函數頂點極值、盒狀圖與機率樹狀圖，每單元附滑桿調參＋10 秒迷思快測）；可隨時切換 **📘 國小 1–6 年級 72 單元先修補底** 與 **⚡ 24 對易混詞比一比（國中必考 12 對＋國小 12 對）**。
    - **🪜 1–9 年級跨學段先修階梯 ＋ 🔍 會考陷阱詞句子掃描**：閱讀任一國中單元時自動提供「⬅️ 霧煞煞先回顧先修基礎」按鈕一鍵跳回對應國小單元；第 7 區支援 33 個國中會考陷阱詞＋23 個國小陷阱詞高亮偵測，查完一鍵帶回 Gemini 第 1 關破迷思。
@@ -31,10 +31,14 @@
 1. 在 GitHub 建立新的儲存庫（例如 `junior-high-ai-tutor`）。
 2. 將本資料夾所有檔案推送到 `main` 分支，於 **Settings → Pages** 啟用 GitHub Actions 或 `main / (root)` 部署即可。
 
-## 🎙️ 離線重錄國中專屬 Gemini 真人語音包（選用）
+## 🎙️ 離線重錄／續傳 Gemini 3.8 Flash TTS（`Aoede`）大姊姊語音包
 
-已同步更新 [`scripts/voice_manifest.json`](./scripts/voice_manifest.json) 內的國中版講稿，若想產生全套國中專屬 MP3 真人語音，可在本機執行（需 Node.js 18+ 與 `ffmpeg`）：
+本專案已使用 **Google Gemini 3.8 Flash TTS（`gemini-3.8-flash-tts`、`Aoede`、`zh-TW`、EBU R128 `-16 LUFS` 正規化）** 合成主程式與操作手冊全部 **31 段** MP3，以及數學概念圖解中心前 **37 段**單元語音。若每日配額重置或更換金鑰後想續傳補齊其餘數學單元（自動跳過已完成檔案），可在本機執行（需 Node.js 18+ 與 `ffmpeg`）：
 
 ```bash
-GEMINI_TTS_API_KEY="你的付費_Gemini_API_Key" node scripts/generate_voices.mjs
+# 1. 重錄或補齊主程式與手冊 31 段語音（audio/*.mp3）
+GEMINI_API_KEY="你的_Gemini_API_Key" node scripts/generate_voices.mjs
+
+# 2. 斷點續傳補齊國中 36 單元（108 段）與國小 72 單元語音（audio/jh_units/ 與 audio/elem_units/）
+GEMINI_API_KEY="你的_Gemini_API_Key" node scripts/generate_all_unit_voices.mjs
 ```

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>操作手冊 — 國中全科圖解小幫手</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b4cc0'/%3E%3Cpath d='M16 18h14a6 6 0 0 1 6 6v24a4 4 0 0 0-4-4H16zM48 18H34a6 6 0 0 0-6 6v24a4 4 0 0 1 4-4h16z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <meta name="description" content="國中全科圖解小幫手完整操作手冊：國中各科與高三含以下全科拍題修圖、免費 Gemini Canvas 關卡鎖定動畫、知識急救站雙軌學習與常見問題排除。" />
+  <meta name="description" content="國中全科圖解小幫手完整操作手冊：國中各科與高三含以下全科拍題修圖、108 單元數學概念圖解中心（國中 36＋先修 72）、免費 Gemini Canvas 關卡鎖定動畫、知識急救站雙軌學習與常見問題排除。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -174,24 +174,25 @@
 
   <main class="manual-page">
     <section class="manual-hero">
-      <h2>讓 AI 成為「畫動畫、一步步引導、不直接給答案」的專屬全科家教</h2>
+      <h2>讓 AI 成為「畫動畫、一步步引導、不直接給答案」的國中全科專屬家教</h2>
       <p>
-        本工具支援台灣<strong>國小至高中三年級（高三含以下）所有科目</strong>（國語／國文、數學、英語／英文、自然科學［物理／化學／生物／地科］、社會與生活／資訊）。學生拍下或上傳考卷題目後，可在本機瀏覽器裁切標記並下載，再點擊內定主按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>（亦可選 ChatGPT），產生防暴雷且強制輸出靜態 <code>&lt;svg&gt;</code> 可預覽互動動畫的專屬提問指令！
+        本工具專為台灣<strong>國中 7–9 年級（會考衝刺）</strong>設計，同時完整保留<strong>「高三(含)以下各科」（適用國小至高中全科：國、英、數、物理／化學／生物／地科、社會、資訊）</strong>模式。學生拍下或上傳考卷題目後，可在本機瀏覽器裁切標記並下載，或先打開內建<strong>108 單元離線數學概念圖解中心（國中 36 單元＋國小先修 72 單元＋24 對易混詞）</strong>破除迷思，再點擊內定主按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>（亦支援 ChatGPT），產生防暴雷且強制輸出靜態 <code>&lt;svg&gt;</code> 可預覽互動動畫的專屬提問指令！
       </p>
       <nav class="manual-toc" aria-label="手冊目錄">
         <a href="#quickstart">1. 快速上手 4 步驟</a>
-        <a href="#subjects">2. 全科支援（含高三以下）</a>
-        <a href="#editor">3. 拍題修圖與錯題本</a>
-        <a href="#animation">4. 免費 Canvas 必出圖秘訣與大姊姊語音</a>
-        <a href="#knowledge">5. 📚 知識急救站雙軌用法</a>
-        <a href="#faq">6. 常見問題與 Canvas 排解</a>
+        <a href="#subjects">2. 全科與範例支援（含高三以下）</a>
+        <a href="#editor">3. 拍題修圖與獨立錯題本</a>
+        <a href="#mathcenter">4. 📘 108 單元數學概念圖解中心</a>
+        <a href="#animation">5. 免費 Canvas 動畫與語音導覽</a>
+        <a href="#knowledge">6. 📚 知識急救站雙軌用法</a>
+        <a href="#faq">7. 常見問題與班級預設連結</a>
       </nav>
     </section>
 
     <section id="quickstart" class="manual-section">
       <h3>🚀 1. 快速上手 4 步驟</h3>
       <ol class="manual-steps-list">
-        <li><strong>選科並上傳／拍下題目</strong>：在左側「題目科目欄位」保持預設 <strong>✨ AI 自動判斷</strong>（或手動選擇數學、國語／國文、英語／英文、自然／理化生、社會、生活／資訊），接著點「上傳各科題目圖片」、「直接拍照」，或直接拖曳／按 <code>Ctrl+V</code> 貼上截圖。</li>
+        <li><strong>選科並上傳／拍下題目</strong>：在左側「題目科目欄位」保持預設 <strong>✨ AI 自動判斷</strong>（或手動選擇數學、國文、英文、自然［生物／理化／地科］、社會［歷／地／公］、資訊科技／綜合），接著點「上傳各科題目圖片」、「直接拍照」、拖曳／<code>Ctrl+V</code> 貼上截圖，或直接點選 <strong>6 題國中各科內建範例</strong> 試玩。</li>
         <li><strong>整理畫面並下載</strong>：用「裁切題目」框出要問的那一題、用「白筆遮答案」塗掉已經寫上去的算式與姓名、歪斜可用「📐 ±15° 微調」拉正、再按「✨ 考卷清晰模式」調亮，最後點「<strong>下載整理好的題目圖</strong>」或「複製圖片」。</li>
         <li><strong>設定年級、動畫與表達不懂的地方</strong>：目標 AI 內定為 <strong>Gemini</strong>；學生年級可選 <strong>國一（七年級）／國二（八年級）／國三（九年級・會考衝刺）</strong> 或 <strong>「高三(含)以下各科」（適用國小至高中全科）</strong>；Prompt 預設採 <strong>「⚡ 精簡高命中」</strong> 防空白模式；勾選「📚 知識急救站」並可在第 7 區寫下或按「🎤 用說的」填寫「🤔 哪裡看不懂」與「💡 最想知道什麼」。</li>
         <li><strong>一鍵點擊內定主按鈕前往 Gemini</strong>：按下最上方藍色主按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>（下方亦提供「僅複製 Prompt」與「複製並前往 ChatGPT ↗」），在 Gemini 對話框下方開啟 <strong>「工具 → Canvas」</strong>，貼上圖片與 Prompt 送出即可開始看動畫學解題！</li>
@@ -200,54 +201,57 @@
         <strong>💡 免費版 Gemini Canvas 必顯示圖形秘訣：</strong>本程式已內建「強制輸出完整 <code>&lt;!DOCTYPE html&gt;</code> ＋ 首幀靜態 <code>&lt;svg&gt;</code> ＋ 嚴禁空口假裝」規則！若送出後右側停在 <strong>「程式碼（Code）」</strong> 請點擊右上角切換為 <strong>「預覽（Preview）」</strong>；若仍未出現圖形或出現純文字，點本程式一鍵救火鈕 <strong>「🖼️ Canvas 沒顯示圖形！立刻修復」</strong> 貼給 Gemini 即可立刻補畫！
       </div>
       <div class="manual-callout">
-        <strong>🎨 看顏色就會操作（色彩管理與低眩光青瓷護眼模式）：</strong>🌊 <strong>深海青</strong>＝步驟 1 上傳題目 ｜ 🟠 <strong>琥珀橘</strong>＝步驟 2 裁切與下載圖片 ｜ 🔷 <strong>學院靛藍</strong>＝步驟 3 複製並前往 Gemini ｜ 🔴 <strong>柔紅</strong>＝紅筆圈題與還原。右上角可隨時切換 <strong>📘 學院（預設）／🌿 護眼（柔和低眩光青瓷，無刺眼純白）／👁️ 高對比</strong> 三種配色模式。
+        <strong>🎨 看顏色就會操作（學院護眼配色與非固定式頁首）：</strong>🌊 <strong>深海青</strong>＝步驟 1 上傳題目 ｜ 🟠 <strong>琥珀橘</strong>＝步驟 2 裁切與下載圖片 ｜ 🔷 <strong>學院靛藍</strong>＝步驟 3 複製並前往 Gemini ｜ 🔴 <strong>柔紅</strong>＝紅筆圈題與還原。右上角可隨時切換 <strong>📘 學院（預設）／🌿 護眼（柔和低眩光青瓷）／👁️ 高對比</strong>；頂部標題列會隨畫面自然捲動，不佔據修圖與閱讀空間。
       </div>
     </section>
 
     <section id="subjects" class="manual-section">
-      <h3>📚 2. 支援科目與 AI 自動視覺對應（國小至高三含以下全學段）</h3>
-      <p>保持「✨ AI 自動判斷」時，AI 會看圖自動判斷學段難度（國小、國中會考、高中學測／分科測驗）、科目與題型，並自動切換最適合的視覺動畫：</p>
+      <h3>📚 2. 支援科目、6 題國中範例與 AI 視覺對應（國中 7–9 年級 ＋ 高三含以下全科）</h3>
+      <p>保持「✨ AI 自動判斷」時，AI 會看圖自動判斷學段難度（國一～國三會考，或切換「高三(含)以下各科」支援國小至高中學測／分科測驗）、科目與題型，並自動切換最適合的視覺動畫：</p>
       <table class="manual-table">
         <thead>
           <tr>
-            <th style="width: 22%;">科目</th>
-            <th style="width: 32%;">常見題型（含高三以下）</th>
+            <th style="width: 20%;">科目</th>
+            <th style="width: 34%;">國中常見題型（並支援高三以下）</th>
             <th>AI 自動匹配的圖形與動畫模型</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>數學</strong></td>
-            <td>國小計算應用／分數幾何，至國高中代數、函數、三角、向量、機率統計</td>
-            <td>動態線段圖（Bar Model）、分數切披薩、幾何平移旋轉、動態函數座標圖、三角單位圓、向量合成與機率樹狀圖</td>
+            <td>方程式與不等式、乘法公式、因式分解、畢氏定理、函數、全等相似與圓、統計機率（亦涵蓋國小至高中數學）</td>
+            <td>等量公理天平、代數面積拼塊、動態直角坐標與二次函數拋物線、幾何輔助線與全等相似縮放、圓心角／圓周角與機率樹狀圖</td>
           </tr>
           <tr>
-            <td><strong>自然／理化生</strong></td>
-            <td>國小自然、國中理化生物、高中物理／化學／生物／地科與實驗變因</td>
-            <td>電路開關與電流粒子、受力向量與運動軌跡、光學折射、化學反應粒子平衡、生物構造／遺傳步驟與地科運行軌跡</td>
+            <td><strong>自然（生物／理化／地科）</strong></td>
+            <td>生物遺傳生理、理化（力與運動、光學、電學、化學反應與酸鹼）、地球科學板塊天文與實驗變因</td>
+            <td>串並聯歐姆定律電路粒子、受力向量與運動軌跡、透鏡光路、化學分子重排、孟德爾遺傳棋盤方格、板塊與日月蝕軌道動畫</td>
           </tr>
           <tr>
-            <td><strong>國語／國文</strong></td>
-            <td>字音字形、成語修辭、白話與古文賞析、閱讀理解與作文構思</td>
-            <td>漢字部首拆解動畫、文言／白話關鍵句逐句高亮對照、修辭結構圖、故事分鏡與閱讀理解心智圖</td>
+            <td><strong>國文</strong></td>
+            <td>文言文與古詩詞賞析、白話素養長文閱讀、字音字形、成語修辭與會考寫作構思</td>
+            <td>文言／白話關鍵句與主詞省略逐句高亮對照、修辭結構拆解、文章論點心智圖與寫作段落架構圖</td>
           </tr>
           <tr>
-            <td><strong>英語／英文</strong></td>
-            <td>單字自然發音、句型文法、克漏字、對話情境與長文閱讀測驗</td>
-            <td>生活情境插畫與對話泡泡、音節色塊拆解、英文主詞／動詞／子句積木重組動畫與文法時態時間軸</td>
+            <td><strong>英文</strong></td>
+            <td>時態與被動語態、關係代名詞與子句、克漏字、生活對話與會考長文閱讀測驗</td>
+            <td>時態動態時間軸、主詞／動詞／子句色塊積木重組動畫、克漏字上下文語意線索箭頭高亮與圖表對照卡</td>
           </tr>
           <tr>
-            <td><strong>社會</strong></td>
-            <td>台灣與世界地理、地圖判讀、歷史演變、公民與經濟生活</td>
-            <td>互動地圖與氣候洋流標註、歷史因果時間軸動畫、公民／經濟供需曲線與因果流程圖</td>
+            <td><strong>社會（歷／地／公）</strong></td>
+            <td>台灣／中國／世界史、地形氣候與地圖判讀、公民法律與經濟生活、跨科素養題</td>
+            <td>互動地圖與氣候洋流標註、歷史因果動態時間軸、公民制度流程圖與經濟供需曲線圖</td>
           </tr>
           <tr>
-            <td><strong>生活／資訊／綜合</strong></td>
-            <td>低年級生活觀察、健康安全、藝文與國高中資訊科技演算法</td>
-            <td>生活情境步驟漫畫、互動分類配對小遊戲、演算法步驟視覺化與安全健康圖卡</td>
+            <td><strong>資訊科技／綜合</strong></td>
+            <td>程式設計邏輯與流程圖、排序搜尋演算法、二進位資料表示與生活科技素養</td>
+            <td>變數追蹤表、條件與迴圈步驟高亮動畫、演算法視覺化與生活科技結構圖解</td>
           </tr>
         </tbody>
       </table>
+      <div class="manual-callout" style="margin-top:12px;">
+        <strong>📝 內建 6 題國中範例考卷（無考卷也能一鍵試玩＋語音讀題）：</strong>國一數學（二元一次聯立應用）、國三數學（相似三角形與畢氏定理）、國二理化（歐姆定律串並聯電路）、國一生物（孟德爾遺傳棋盤方格）、國二國文（《呂氏春秋・察今》刻舟求劍）、國三英文（現在完成式與關係代名詞會考模擬）。
+      </div>
     </section>
 
     <section id="editor" class="manual-section">
@@ -258,8 +262,8 @@
           <p>拖曳四角橘色圓點只留下要問的那一題；裁完第 1 題後，可點「✂️ 回到整張考卷・繼續裁下一題」保留清晰度直接框第 2 題，免重複拍照。</p>
         </div>
         <div class="manual-card">
-          <strong>🖍️ 紅筆圈題 ／ ⬜ 白筆遮答案</strong>
-          <p>紅筆圈出卡關處，Prompt 會自動提醒 AI 優先聚焦紅筆區域；白筆塗掉已寫的草稿、紅字或姓名，Prompt 也會提醒 AI 忽略白色塗蓋區。</p>
+          <strong>🖍️ 紅筆圈題 ／ 📐 幾何輔助線直尺筆 ／ ⬜ 白筆遮答案</strong>
+          <p>紅筆圈出卡關處、白筆遮住答案或姓名；國中幾何題更能用 <strong>📐 輔助線直尺筆</strong> 拖曳拉出筆直藍色虛線（支援水平／垂直吸附）並搭配 <strong>🔍 1×／1.5×／2× 縮放</strong> 看清小角度，Prompt 會自動請 AI 評估你畫的輔助線思路！</p>
         </div>
         <div class="manual-card">
           <strong>↺↻ 左右旋轉 ／ 📐 ±15° 歪斜微調 ／ 復原</strong>
@@ -270,8 +274,8 @@
           <p>一鍵提升亮度與黑白對比去除書桌陰影，同時保留你畫的「紅筆圈題」為鮮明紅色。</p>
         </div>
         <div class="manual-card">
-          <strong>📓 本機「我的錯題本」＋ ⭐ 星星 ＋ 🖨️ 複習單</strong>
-          <p>點「📓 存進錯題本」保存在本機瀏覽器 IndexedDB，支援科目篩選、標記「⭐ 弄懂了」升級稱號，以及一鍵列印 A4「段考前錯題複習單」。</p>
+          <strong>📓 獨立本機「我的錯題本」＋ ⭐ 星星 ＋ 🖨️ 段考／會考複習單</strong>
+          <p>點「📓 存進錯題本」獨立保存在瀏覽器本機資料庫（<code>jh_tutor_notebook_db</code>，不與國小版互蓋），支援科目篩選、標記「⭐ 弄懂了」升級稱號（探索新手 → 進階學習星 → 解題達人 → 全科會考王者）、統計弱點數學觀念 Top 3，以及一鍵列印 A4 複習單。</p>
         </div>
         <div class="manual-card">
           <strong>📥 下載 PNG ／ 複製圖片</strong>
@@ -280,8 +284,44 @@
       </div>
     </section>
 
+    <section id="mathcenter" class="manual-section">
+      <h3>📘 4. 「數學概念圖解中心」108 單元離線動畫（國中 36 ＋ 國小先修 72）</h3>
+      <p>點擊頂部「<strong>📘 數學概念圖解</strong>」或第 6 區按鈕，即可免等 AI 直接在抽屜開啟三分頁離線互動詞典（亦可獨立開啟 <a href="jh-math-words.html" target="_blank" rel="noopener"><code>jh-math-words.html</code></a>）：</p>
+      <table class="manual-table">
+        <thead>
+          <tr>
+            <th style="width: 24%;">分頁／模組</th>
+            <th style="width: 24%;">涵蓋範圍</th>
+            <th>核心互動功能與使用方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>📐 國中 7–9 年級（預設）</strong></td>
+            <td>國一 12 ＋ 國二 12 ＋ 國三會考 12 ＝ <strong>36 單元</strong></td>
+            <td>全 36 單元皆升級為 <strong>60fps 平滑補間互動實驗室</strong>：支援 <strong>🔥「會考高頻 Top 10」與 4 大主題篩選（數與代數／函數與坐標／幾何／統計機率）</strong>、<strong>手機版頂部固定動畫畫布（往下調參數滑桿時圖形不捲走）</strong>、「① 定義 → ② 推導 → ③ 破迷思」三步驟圖形分層演進、<strong>🎯 圖形實作破關任務（動手拖曳／調參達標＋即時進度條＋提示音效）</strong>、<strong>一鍵經典情境按鈕（Presets）</strong>、<strong>3 步自動導覽（含倍速／暫停／台灣中文 TTS 語音朗讀）</strong>、<strong>8 大幾何與坐標單元畫布直接拖曳</strong>、畢氏真三正方形／三心圓層開關／相似形 k² 鋪磚／質因數文氏圖／圓柱 3D→2D 展開、快測答題連動動畫反例與 <strong>36 單元精熟／破關進度徽章</strong>！</td>
+          </tr>
+          <tr>
+            <td><strong>📘 國小 1–6 年級先修補底</strong></td>
+            <td>1–6 年級 <strong>72 單元</strong></td>
+            <td>針對國中銜接易忘的基礎定義（質因數、公因倍數、分數通分、比與比值、正比、體積容積、扇形與柱體表面積）提供互動圖解補底，亦適用「高三(含)以下各科」國小題目。</td>
+          </tr>
+          <tr>
+            <td><strong>⚡ 24 對易混詞比一比</strong></td>
+            <td>國中必考 12 對 ＋ 國小先修 12 對</td>
+            <td>並排 SVG 對比高失分雙胞胎（如 <code>(-3)² vs -3²</code>、<code>相反數 vs 倒數</code>、<code>(a+b)² vs a²+b²</code>、<code>平方根 vs √a</code>、<code>全等 vs 相似</code>、<code>邊長比 k vs 面積比 k²</code>、<code>圓心角 vs 圓周角</code>、<code>外心/內心/重心</code>）＋秒記口訣，可一鍵帶回 Gemini。</td>
+          </tr>
+          <tr>
+            <td><strong>🪜 1–9 年級跨學段階梯 ＋ 🔍 56 個陷阱詞掃描</strong></td>
+            <td>跨國中小雙向串聯</td>
+            <td>閱讀任一國中單元時，上方自動出現「⬅️ 霧煞煞先回顧先修基礎」按鈕一鍵退階至對應國小單元；第 7 區貼上題目句子自動以 🔵數量、🟠概念詞、🔴會考陷阱詞高亮標記，點字即跳對應動畫！</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
     <section id="animation" class="manual-section">
-      <h3>🎬 4. 免費互動動畫、必出圖防空白設計與內建大姊姊語音</h3>
+      <h3>🎬 5. 免費互動動畫、必出圖防空白設計與語音導覽</h3>
       <div class="manual-card-grid">
         <div class="manual-card">
           <strong>🎮 Canvas 關卡鎖定動畫（預設推薦）</strong>
@@ -301,13 +341,13 @@
         </div>
       </div>
       <div class="manual-callout">
-        <strong>📘 內建「數學概念圖解中心」國中 36 單元 ＋ 國小先修 72 單元（共 108 單元離線互動動畫）：</strong>支援三分頁即時切換：<strong>📐 國中 7–9 年級 36 單元互動 SVG 動畫</strong>（含滑桿調參與 10 秒迷思快測）、<strong>📘 國小 1–6 年級 72 單元先修補底</strong>、<strong>⚡ 24 對易混詞比一比（國中必考 12 對＋國小 12 對）</strong>；內建 <strong>「🪜 1–9 年級跨學段先修階梯」</strong>、第 7 區 <strong>「🔍 句子自動抓會考陷阱詞」</strong>，以及 <strong>錯題本弱點 Top 3 統計＋A4 複習單迷思口訣</strong>！
+        <strong>📘 內建「數學概念圖解中心」國中 36 ＋ 高中 24 ＋ 國小先修 72（共 132 單元離線互動動畫）：</strong>支援四分頁即時切換：<strong>📐 國中 7–9 年級 36 單元</strong>、<strong>🏛️ 高中 10–12 年級 24 單元（數A／數B／數甲，含 8 單元直接拖曳、偽 3D 空間向量旋轉與 24 關破關任務）</strong>、<strong>📘 國小 1–6 年級 72 單元先修補底</strong>、<strong>⚡ 24 對易混詞比一比</strong>；搭配主畫面 <strong>🌙 深夜護眼模式</strong>、<strong>🩺 手寫算式找錯</strong>、<strong>✨ 去紅筆字跡＋🧩 雙框拼圖</strong>、<strong>✅ 高中學測多選 5 選項攻防＋🚧 定義域掃雷</strong>，以及 <strong>錯題本遺忘曲線待複習＋🎲 3 題變式類題＋⏳ 大考倒數計時</strong>！
       </div>
       <div class="manual-callout">
-        <strong>🎧 內建語音導覽與範例讀題：</strong>頂部步驟列提供 <strong>「🎧 歡迎導覽」</strong>、<strong>「🔊 步驟語音導覽」</strong>（點助教小貓頭鷹也可直接念！）與 <strong>「🔔 語音鼓勵：開／關」</strong>；左欄裁切／紅筆／白筆附 <strong>「🔊 怎麼用」</strong>，<strong>全部 6 題國中範例題</strong> 支援 <strong>「🔊 語音讀題」</strong>；右欄第 5～7 區、救火區、貼到 Gemini 教學列與錯題本皆配有語音按鈕！
+        <strong>🎧 內建 Gemini 3.8 Flash TTS（<code>Aoede</code> 台灣大姊姊）語音導覽與範例讀題：</strong>全站主程式與手冊 <strong>31 段語音</strong>皆採用 Google Gemini 3.8 Flash TTS（<code>gemini-3.8-flash-tts</code>／<code>Aoede</code> 溫柔親切台灣女聲／EBU R128 響度正規化）預先離線合成 MP3，免 API Key 即點即播！涵蓋頂部 <strong>「🎧 歡迎導覽」</strong>、<strong>「🔊 步驟語音導覽」</strong>（點助教小貓頭鷹也可直接念！）與 <strong>「🔔 語音鼓勵：開／關」</strong>；左欄裁切／紅筆／白筆附 <strong>「🔊 怎麼用」</strong>，<strong>全部 6 題國中範例題</strong> 支援 <strong>「🔊 語音讀題」</strong>；右欄第 5～7 區、救火區、貼到 Gemini 教學列、錯題本與數學圖解中心皆配有語音按鈕！
       </div>
       <div class="manual-callout">
-        <strong>🎯 極簡專注模式：</strong>可一鍵切換「🎯 極簡專注模式」收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕專注刷題！
+        <strong>⚡ 國中直覺單屏介面＋4 情境快選＋數學符號鍵盤＋手機 3 步驟分頁：</strong>桌機一打開首屏即見 <strong>「複製並前往 Gemini ↗（內定）」</strong>，左欄修圖區隨捲動自動固定，點擊前往 Gemini 會彈出 <strong>「🚀 3 步驟貼上引導浮卡」</strong>；右欄提供 <strong>4 張國中卡關情境快選卡</strong>（完全沒頭緒／不會畫輔助線／幫我找錯／會考防陷阱）與 <strong>⌨️ 數學符號快按列</strong>（<code>x² √ ± ∠ △ ∥ ⊥ ≅ ∼ ≤ ≥ π ° a/b</code>），頂部顯示 <strong>📅 待複習／🎯 破關／⏳ 倒數</strong> 微膠囊；手機自動切換為 <strong>「1. 拍題修圖｜2. 選需求｜3. 前往 Gemini」</strong> 3 分頁，首屏立即拍照上傳免狂滑！
       </div>
       <div class="manual-callout">
         <strong>🔗 老師／家長班級預設連結：</strong>設定好年級（支援 <code>g7</code>、<code>g8</code>、<code>g9</code>、<code>highschool</code>）、科目、護眼配色與動畫模式後，按下「🔗 複製老師／家長班級預設連結」即可產生專屬網址（如 <code>?subject=science&amp;grade=g8&amp;theme=mint&amp;style=compact</code>），貼到班級群組讓學生點開自動帶入全部設定！
@@ -315,7 +355,7 @@
     </section>
 
     <section id="knowledge" class="manual-section">
-      <h3>📚 5. 「知識急救站」雙軌學習用法（不打亂主線、不暴雷）</h3>
+      <h3>📚 6. 「知識急救站」雙軌學習用法（不打亂主線、不暴雷）</h3>
       <p>學生寫題目常常不是不會算，而是忘記某個前置觀念或看不懂名詞。在右側第 6 區勾選需要的項目後，AI 會自動建立「主線／支線雙軌機制」：</p>
       <ul class="manual-steps-list">
         <li><strong>可勾選 5 大動畫知識項目</strong>：📘 先修觀念動畫、📐 公式／原理推導、🔍 關鍵詞／名詞圖卡、🎯 換數字暖身示範、⚠️ 常見陷阱提醒。</li>
@@ -326,7 +366,7 @@
     </section>
 
     <section id="faq" class="manual-section">
-      <h3>❓ 6. 常見問題與隱私安全</h3>
+      <h3>❓ 7. 常見問題、班級預設連結與隱私安全</h3>
       <div class="manual-faq">
         <div class="manual-faq-item">
           <strong>Q1：點「直接拍照」無法啟動鏡頭？</strong>
@@ -337,8 +377,12 @@
           <p>請依序做 2 個動作：① 看 Gemini 右側 Canvas 視窗上方，若停在「<strong>程式碼（Code）</strong>」分頁，請點擊切換成「<strong>預覽（Preview）</strong>」；② 若 Gemini 做成了純文字文件或 SVG 空白框，直接回到本程式點擊「<strong>🖼️ Canvas 沒顯示圖形！立刻修復</strong>」救火按鈕並貼給 Gemini（同時保持預設「⚡ 精簡高命中」模式，避免免費模型程式碼斷尾）。</p>
         </div>
         <div class="manual-faq-item">
-          <strong>Q3：學生照片與錯題本會被上傳或保存嗎？</strong>
-          <p>本 App 為 100% 純前端靜態網頁，圖片編輯、內建大姊姊真人語音與「我的錯題本」皆完全在你的瀏覽器本機執行與保存，不含任何 API Key 也不會上傳到任何開發者伺服器；只有當你親自把圖片貼給 Gemini 或 ChatGPT 時，才會傳送給該 AI 服務。</p>
+          <strong>Q3：學生照片、108 單元數學詞典與錯題本會被上傳或產生費用嗎？</strong>
+          <p>完全免費且 100% 保護隱私！本 App 為純前端靜態網頁，圖片編輯、108 單元離線「數學概念圖解中心」、離線語音導覽與「我的錯題本」皆完全在你的瀏覽器本機執行與保存，不含任何 API Key 也不會上傳到任何開發者伺服器；只有當你親自把圖片貼給 Gemini 或 ChatGPT 時，才會傳送給該 AI 服務。</p>
+        </div>
+        <div class="manual-faq-item">
+          <strong>Q4：頂端「國中全科圖解小幫手」頁首為何不會固定在畫面最上方？</strong>
+          <p>為了讓手機、平板與筆電在裁切考卷、調整提示詞與瀏覽數學圖解時擁有最大可視區域，頁首設計為隨畫面自然上下捲動，不遮擋主要學習內容。</p>
         </div>
       </div>
     </section>
@@ -403,7 +447,27 @@
             stopAllAudio();
             return;
           }
-          fallbackSpeech();
+          try {
+            const audio = new Audio('audio/manual_full.mp3');
+            activeAudio = audio;
+            speaking = true;
+            speakBtn.classList.add('is-speaking');
+            setSpeakLabel('⏹️ 停止朗讀');
+            audio.addEventListener('ended', stopAllAudio);
+            audio.addEventListener('error', () => {
+              stopAllAudio();
+              fallbackSpeech();
+            });
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                stopAllAudio();
+                fallbackSpeech();
+              });
+            }
+          } catch (_) {
+            fallbackSpeech();
+          }
         });
       }
     })();

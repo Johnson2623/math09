@@ -162,23 +162,35 @@
     crop: { x: 0.08, y: 0.1, w: 0.84, h: 0.8 },
     usedHighlight: false,
     usedMask: false,
+    usedAuxLine: false,
+    canvasZoom: 1,
+    activeSituation: 'fresh',
+    situationNote: '',
     cameraStream: null,
     cameraFacing: 'environment',
     recognition: null,
     voiceTarget: null,
     simpleMode: false,
     cropCount: 0,
+    dualCropFirst: null,
     currentStage: 1,
     speakingTarget: null,
     activeAudio: null,
     autoVoiceCues: true,
     activeSampleKind: null,
+    hsMathWordsFrameLoaded: false,
+    hsMathWordsFrameReady: false,
+    hsMathWordsPendingSync: null,
     mistakes: [],
     nbFilter: 'all',
     promptConfig: {
       subject: 'auto',
       aiTarget: 'gemini',
       grade: 'g8',
+      hsTrack: 'mathA',
+      hsMultiSelect: false,
+      hsDomainCheck: true,
+      hs3dLatex: true,
       topic: 'auto',
       guidance: 'strict',
       animMode: 'steplock',
@@ -234,13 +246,21 @@
 
     toolCrop: document.getElementById('toolCrop'),
     toolHighlight: document.getElementById('toolHighlight'),
+    toolAuxLine: document.getElementById('toolAuxLine'),
     toolMask: document.getElementById('toolMask'),
+    toolRemoveRedInk: document.getElementById('toolRemoveRedInk'),
+    canvasZoomBar: document.getElementById('canvasZoomBar'),
+    canvasStage: document.getElementById('canvasStage'),
+    canvasWrapper: document.getElementById('canvasWrapper'),
     toolRotateLeft: document.getElementById('toolRotateLeft'),
     toolRotateRight: document.getElementById('toolRotateRight'),
     undoBtn: document.getElementById('undoBtn'),
     resetImageBtn: document.getElementById('resetImageBtn'),
 
     cropSubbar: document.getElementById('cropSubbar'),
+    cropSubbarTip: document.getElementById('cropSubbarTip'),
+    dualCropBadge: document.getElementById('dualCropBadge'),
+    dualCropLockBtn: document.getElementById('dualCropLockBtn'),
     applyCropBtn: document.getElementById('applyCropBtn'),
     cancelCropBtn: document.getElementById('cancelCropBtn'),
 
@@ -278,6 +298,23 @@
 
     topicSelect: document.getElementById('topicSelect'),
     topicChips: document.getElementById('topicChips'),
+    sampleBandTabs: document.getElementById('sampleBandTabs'),
+    sampleButtonsJh: document.getElementById('sampleButtonsJh'),
+    sampleButtonsHs: document.getElementById('sampleButtonsHs'),
+    hsMathPanel: document.getElementById('hsMathPanel'),
+    hsTrackGroup: document.getElementById('hsTrackGroup'),
+    toggleHsMultiSelect: document.getElementById('toggleHsMultiSelect'),
+    toggleHsDomainCheck: document.getElementById('toggleHsDomainCheck'),
+    toggleHs3dLatex: document.getElementById('toggleHs3dLatex'),
+    examCountdownBar: document.getElementById('examCountdownBar'),
+    examDaysBadge: document.getElementById('examDaysBadge'),
+    examNameInput: document.getElementById('examNameInput'),
+    examDateInput: document.getElementById('examDateInput'),
+    saveExamDateBtn: document.getElementById('saveExamDateBtn'),
+    notebookDueBadge: document.getElementById('notebookDueBadge'),
+    hsMathWordsFrame: document.getElementById('hsMathWordsFrame'),
+    mobileQuickCameraBtn: document.getElementById('mobileQuickCameraBtn'),
+    mobileQuickGeminiBtn: document.getElementById('mobileQuickGeminiBtn'),
     guidanceSelect: document.getElementById('guidanceSelect'),
     guidanceChips: document.getElementById('guidanceChips'),
     toggleInteractiveAnim: document.getElementById('toggleInteractiveAnim'),
@@ -359,6 +396,21 @@
     notebookTopWordsChips: document.getElementById('notebookTopWordsChips'),
 
     themeSwitcher: document.getElementById('themeSwitcher'),
+    themeCycleBtn: document.getElementById('themeCycleBtn'),
+    themeDropdownWrap: document.getElementById('themeDropdownWrap'),
+    dashDuePill: document.getElementById('dashDuePill'),
+    dashMissionPill: document.getElementById('dashMissionPill'),
+    dashCountdownPill: document.getElementById('dashCountdownPill'),
+    mobileStepTabs: document.getElementById('mobileStepTabs'),
+    jhSituationGrid: document.getElementById('jhSituationGrid'),
+    mathSymbolBar: document.getElementById('mathSymbolBar'),
+    togglePromptPreviewBtn: document.getElementById('togglePromptPreviewBtn'),
+    promptOutputCard: document.getElementById('promptOutputCard'),
+    geminiLaunchHud: document.getElementById('geminiLaunchHud'),
+    closeGeminiHudBtn: document.getElementById('closeGeminiHudBtn'),
+    hudCopyImgBtn: document.getElementById('hudCopyImgBtn'),
+    hudDownloadImgBtn: document.getElementById('hudDownloadImgBtn'),
+    hudDoneBtn: document.getElementById('hudDoneBtn'),
     flowCueBar: document.getElementById('flowCueBar'),
     flowCueText: document.getElementById('flowCueText'),
     mascotOwlBtn: document.getElementById('mascotOwlBtn'),
@@ -380,16 +432,57 @@
   const SIMPLE_STORAGE_KEY = 'jh_tutor_simple_mode_v1';
   const AUTO_CUE_STORAGE_KEY = 'jh_tutor_auto_voice_cues_v1';
   const NOTEBOOK_FALLBACK_KEY = 'jh_tutor_mistakes_fallback_v1';
+  const EXAM_COUNTDOWN_KEY = 'jh_tutor_exam_countdown_v1';
+  const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30];
 
-  // Reusable pre-generated MP3 guides (Junior High welcome/samples use live zh-TW speechSynthesis
-  // so spoken text always matches Junior High content; regenerate MP3s anytime via scripts/generate_voices.mjs)
+  const HS_MATH_TOPICS = [
+    { value: 'auto', label: '由 AI 看圖自動判斷高中數學題型（推薦）' },
+    { value: 'hs_poly_log', label: '多項式、指對數與函數圖形（定義域與對稱）' },
+    { value: 'hs_trig', label: '三角函數與測量（單位圓、正餘弦、波形疊合）' },
+    { value: 'hs_vector_3d', label: '平面與空間向量、直線與平面（內積外積偽3D）' },
+    { value: 'hs_prob_stat', label: '排列組合、條件機率貝氏與數據迴歸' },
+    { value: 'hs_matrix_conic', label: '矩陣線性變換與圓錐曲線（焦點與面積縮放）' },
+    { value: 'hs_calculus', label: '數列極限、導數切線、定積分與複數平面' },
+  ];
+
+  const HS_TRACK_PROFILES = {
+    mathA: {
+      label: '高中學測數 A（理工深度推導）',
+      directive: '對齊 108 課綱高中數 A：重視嚴謹代數推導、三角函數疊合、平面與空間向量投影外積、矩陣變換與多表徵幾何轉換。',
+    },
+    mathB: {
+      label: '高中學測數 B（生活應用與視覺）',
+      directive: '對齊 108 課綱高中數 B：重視生活情境建模、週期波形直覺、經緯度球面與單點透視視覺化、條件機率與數據判讀。',
+    },
+    mathJia: {
+      label: '高中分科選修數甲（微積分・複數・矩陣）',
+      directive: '對齊 108 課綱選修數甲：重視極限夾擠、一階／二階導數切線與極值反曲點、黎曼和與定積分、複數平面旋轉（棣美弗）與空間線面關係。',
+    },
+    g10: {
+      label: '高中一年級共同必修',
+      directive: '對齊 108 課綱高一數學：重視實數絕對值幾何距離、多項式除法與三次函數對稱中心、指對數反函數鏡射、直線與圓及基礎排列機率。',
+    },
+  };
+
+  // All 31 pre-generated Google Gemini 3.8 Flash TTS (Aoede, zh-TW, EBU R128 -16 LUFS) studio MP3 guides
+  // (Zero runtime API key needed; regenerate anytime via scripts/generate_voices.mjs)
   const VOICE_CLIPS = {
+    welcome: 'audio/welcome.mp3',
     stage_1: 'audio/stage_1.mp3',
     stage_2: 'audio/stage_2.mp3',
     stage_3: 'audio/stage_3.mp3',
     manual_quick: 'audio/manual_quick.mp3',
     manual_editor: 'audio/manual_editor.mp3',
     manual_anim: 'audio/manual_anim.mp3',
+    manual_faq: 'audio/manual_faq.mp3',
+    manual_full: 'audio/manual_full.mp3',
+    sample_math_algebra: 'audio/sample_math_algebra.mp3',
+    sample_math_geo: 'audio/sample_math_geo.mp3',
+    sample_science_physics: 'audio/sample_science_physics.mp3',
+    sample_science_bio: 'audio/sample_science_bio.mp3',
+    sample_chinese: 'audio/sample_chinese.mp3',
+    sample_english: 'audio/sample_english.mp3',
+    cue_simple_on: 'audio/cue_simple_on.mp3',
     cue_crop_done: 'audio/cue_crop_done.mp3',
     cue_saved_mistake: 'audio/cue_saved_mistake.mp3',
     cue_mastered_star: 'audio/cue_mastered_star.mp3',
@@ -414,11 +507,16 @@
     science_bio: '這是一題國中七年級生物孟德爾遺傳題：豌豆高莖基因大 T 對矮莖基因小 t 為顯性。將兩株基因型皆為大 T 小 t 的高莖豌豆互相雜交，請用棋盤方格分析子代的基因型比例與高莖、矮莖的表現型比例。',
     chinese: '這是一題國中八年級國文文言文閱讀題：楚人有涉江者，其劍自舟中墜於水，遽契其舟，曰：是吾劍之所從墜。舟止，從其所契者入水求之。舟已行矣，而劍不行，求劍若此，不亦惑乎？請問文中「遽契其舟」的「契」字是什麼意思？這則寓言主要諷刺哪一種思考盲點？',
     english: '這是一題國中九年級英文會考文法模擬題：第一題，Kevin has lived in Taipei blank he was ten years old，選項有 A for、B since、C during、D until。第二題，The science book blank I borrowed from the library is very interesting，選項有 A who、B where、C which、D what。',
+    hs_log: '這是一題高一數學指對數不等式題：求解以二分之一為底，真數為 x 平方減 3x 加 2 的對數，大於等於負一，並務必先檢核真數大於零的定義域條件。',
+    hs_trig: '這是一題高二數 A 學測多選題：已知函數 f(x) 等於根號 3 倍 sin x 加上 cos x，判斷關於最大值、週期、對稱軸與極值點的五個選項何者正確。',
+    hs_vec3d: '這是一題高二數 A 空間向量題：已知空間中點 P 坐標為 3, 2, 負 1，與平面 E 方程式 2x 減 y 加 2z 等於 5，求點 P 到平面 E 的距離與投影點 H 坐標。',
+    hs_prob: '這是一題高中條件機率與貝氏定理題：某快篩試劑對確診者陽性率 95%，對健康者偽陽性率 5%，若族群盛行率為 2%，今一人篩檢呈陽性，請問其真正確診的條件機率約為何？',
   };
 
   const THEME_LABELS = {
     warm: '📘 學院藍白模式',
     mint: '🌿 護眼青瓷模式',
+    dark: '🌙 深夜學霸深色模式',
     contrast: '👁️ 高對比清晰模式',
   };
 
@@ -428,14 +526,18 @@
   // Color Management: Eye-Care Theme Switcher & Live Flow Cues
   // --------------------------------------------------------------------------
   function applyTheme(themeKey, notify = false) {
-    const valid = ['warm', 'mint', 'contrast'].includes(themeKey) ? themeKey : 'warm';
+    const valid = ['warm', 'mint', 'dark', 'contrast'].includes(themeKey) ? themeKey : 'warm';
     document.documentElement.dataset.theme = valid;
+    const shortLabels = { warm: '📘 學院 ▾', mint: '🌿 護眼 ▾', dark: '🌙 深夜 ▾', contrast: '👁️ 高對比 ▾' };
+    if (dom.themeCycleBtn) setUiText(dom.themeCycleBtn, shortLabels[valid] || '📘 學院 ▾');
     if (dom.themeSwitcher) {
       dom.themeSwitcher.querySelectorAll('.theme-btn').forEach((btn) => {
         const active = btn.dataset.themeVal === valid;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
+      dom.themeSwitcher.classList.add('is-hidden');
+      if (dom.themeCycleBtn) dom.themeCycleBtn.setAttribute('aria-expanded', 'false');
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, valid);
@@ -494,7 +596,7 @@
       setUiText(
         dom.simpleModeDesc,
         state.simpleMode
-          ? '已套用最佳防暴雷 Canvas 動畫與知識急救站設定，直接往下複製前往 Gemini 即可'
+          ? '已套用最佳防暴雷 Canvas 動畫與知識急救站設定，直接按上方「複製並前往 Gemini ↗」即可'
           : '收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕'
       );
     }
@@ -509,15 +611,17 @@
           ? '🎯 已切換極簡專注模式（進階選項已收合，隨時可展開）'
           : '⚙️ 已展開完整進階設定'
       );
+      if (state.simpleMode) playEncourageCue('cue_simple_on');
     }
   }
 
   function loadSimpleMode() {
     try {
       const saved = localStorage.getItem(SIMPLE_STORAGE_KEY);
-      state.simpleMode = saved === 'on';
+      // Default to collapsed advanced settings (clean 1-screen UX); user can expand anytime!
+      state.simpleMode = saved === null ? true : saved === 'on';
     } catch (_) {
-      state.simpleMode = false;
+      state.simpleMode = true;
     }
   }
 
@@ -536,7 +640,7 @@
 
   function hopMascot() {
     if (!dom.mascotOwlBtn) return;
-    if (state.promptConfig.grade === 'highschool') return;
+    if (state.promptConfig.grade === 'highschool' || state.promptConfig.grade === 'g9') return;
     dom.mascotOwlBtn.classList.remove('is-hop');
     void dom.mascotOwlBtn.offsetWidth;
     dom.mascotOwlBtn.classList.add('is-hop');
@@ -544,7 +648,7 @@
 
   // Non-blocking GPU star/confetti micro-celebration (pointer-events: none, auto-cleans in 820ms)
   function triggerStarBurst(anchorEl, variant = 'gold') {
-    if (state.promptConfig.grade === 'highschool') return;
+    if (state.promptConfig.grade === 'highschool' || state.promptConfig.grade === 'g9') return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
       const rect = anchorEl && typeof anchorEl.getBoundingClientRect === 'function'
@@ -874,20 +978,24 @@
   // --------------------------------------------------------------------------
   function populateTopicOptions(subjectKey, keepTopic) {
     const info = SUBJECT_CATALOG[subjectKey] || SUBJECT_CATALOG.auto;
+    const topicsList =
+      state.promptConfig.grade === 'highschool' && subjectKey === 'math'
+        ? HS_MATH_TOPICS
+        : info.topics;
     dom.topicSelect.innerHTML = '';
-    info.topics.forEach((opt) => {
+    topicsList.forEach((opt) => {
       const el = document.createElement('option');
       el.value = opt.value;
       el.textContent = opt.label;
       dom.topicSelect.appendChild(el);
     });
-    const hasMatch = keepTopic && info.topics.some((t) => t.value === keepTopic);
+    const hasMatch = keepTopic && topicsList.some((t) => t.value === keepTopic);
     state.promptConfig.topic = hasMatch ? keepTopic : 'auto';
     dom.topicSelect.value = state.promptConfig.topic;
 
     if (dom.topicChips) {
       dom.topicChips.innerHTML = '';
-      info.topics.forEach((opt) => {
+      topicsList.forEach((opt) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'option-chip';
@@ -924,6 +1032,12 @@
     });
 
     updateActiveSubjectBadge(subjectKey);
+    if (dom.hsMathPanel) {
+      dom.hsMathPanel.classList.toggle(
+        'is-hidden',
+        !(state.promptConfig.grade === 'highschool' && (subjectKey === 'auto' || subjectKey === 'math'))
+      );
+    }
     populateTopicOptions(subjectKey, false);
     state.userEditedPrompt = false;
     updatePromptOutput();
@@ -961,6 +1075,7 @@
       state.history = [];
       state.usedHighlight = false;
       state.usedMask = false;
+      state.usedAuxLine = false;
       state.cropCount = 0;
       state.activeSampleKind = sampleKind;
       if (dom.nextCropBar) dom.nextCropBar.classList.add('is-hidden');
@@ -1254,6 +1369,98 @@
       state.promptConfig.grade = 'g8';
       state.promptConfig.subject = 'chinese';
       loadImageFromSource(c.toDataURL('image/png'), '國二國文範例：文言文閱讀與修辭', 'chinese');
+    } else if (kind === 'hs_log') {
+      drawLine('高中一年級數學 — 指對數不等式與定義域檢核', 74, 96, 25, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
+      ctx.beginPath(); ctx.moveTo(74, 120); ctx.lineTo(886, 120); ctx.stroke();
+
+      drawLine('試求滿足下列對數不等式的實數 x 範圍：', 74, 185, 22, '600', '#141f33');
+      ctx.fillStyle = '#eef2ff';
+      ctx.fillRect(96, 225, 760, 88);
+      ctx.strokeStyle = '#3b4cc0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(96, 225, 760, 88);
+      drawLine('log_(1/2) ( x² − 3x + 2 )  ≥  −1', 210, 280, 29, '700', '#1e3a8a');
+
+      drawLine('提醒思考重點：', 74, 380, 21, '700', '#b45309');
+      drawLine('(1) 真數 x² − 3x + 2 必須滿足什麼定義域限制？', 96, 430, 20, '500', '#1e293b');
+      drawLine('(2) 底數 1/2 介於 0 與 1 之間，去掉對數時不等號方向要怎麼變？', 96, 476, 20, '500', '#1e293b');
+      drawLine('(3) 請畫出數線交集確認最終 x 範圍！', 96, 522, 20, '500', '#1e293b');
+
+      state.promptConfig.grade = 'highschool';
+      state.promptConfig.subject = 'math';
+      state.promptConfig.hsTrack = 'g10';
+      state.promptConfig.hsMultiSelect = false;
+      state.promptConfig.hsDomainCheck = true;
+      loadImageFromSource(c.toDataURL('image/png'), '高一數學範例：指對數不等式與定義域', 'hs_log');
+    } else if (kind === 'hs_trig') {
+      drawLine('高中學測數 A 多選模擬題 — 三角函數疊合與波形性質', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
+      ctx.beginPath(); ctx.moveTo(74, 120); ctx.lineTo(886, 120); ctx.stroke();
+
+      drawLine('設實數函數 f(x) = √3 sin x + cos x，其中 0 ≤ x ≤ 2π。', 74, 178, 22, '600', '#141f33');
+      drawLine('請選出下列所有正確的選項（多選題）：', 74, 222, 21, '600', '#3b4cc0');
+      drawLine('(1) f(x) 的最大值為 √3 + 1。', 96, 282, 20, '500', '#1e293b');
+      drawLine('(2) f(x) 可化簡為 2 sin(x + π/6)。', 96, 332, 20, '500', '#1e293b');
+      drawLine('(3) f(x) 的最小正週期為 π。', 96, 382, 20, '500', '#1e293b');
+      drawLine('(4) 當 x = π/3 時，f(x) 達到最大值。', 96, 432, 20, '500', '#1e293b');
+      drawLine('(5) 方程式 f(x) = 1 在區間 [0, 2π] 內共有 2 個實根。', 96, 482, 20, '500', '#1e293b');
+
+      state.promptConfig.grade = 'highschool';
+      state.promptConfig.subject = 'math';
+      state.promptConfig.hsTrack = 'mathA';
+      state.promptConfig.hsMultiSelect = true;
+      loadImageFromSource(c.toDataURL('image/png'), '高二數A多選範例：三角疊合與極值', 'hs_trig');
+    } else if (kind === 'hs_vec3d') {
+      drawLine('高中二下數 A — 空間向量、點到平面距離與投影點', 74, 96, 24, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
+      ctx.beginPath(); ctx.moveTo(74, 120); ctx.lineTo(886, 120); ctx.stroke();
+
+      drawLine('在空間坐標系中，已知點 P(3, 2, −1) 與平面 E：2x − y + 2z = 5。', 74, 180, 21, '600', '#141f33');
+      drawLine('(1) 請寫出平面 E 的一個法向量 n，並求點 P 到平面 E 的距離 d(P, E)。', 74, 242, 20, '500', '#1e293b');
+      drawLine('(2) 設點 H 為點 P 在平面 E 上的正射影點，求點 H 的坐標。', 74, 294, 20, '500', '#1e293b');
+      drawLine('(3) 求點 P 關於平面 E 的對稱點 P\' 坐標。', 74, 346, 20, '500', '#1e293b');
+
+      // Mini 3D plane sketch
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(310, 520); ctx.lineTo(640, 520); ctx.lineTo(740, 445); ctx.lineTo(410, 445); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(520, 395, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#dc2626';
+      ctx.beginPath(); ctx.moveTo(520, 395); ctx.lineTo(520, 485); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#0e7490';
+      ctx.beginPath(); ctx.arc(520, 485, 6, 0, Math.PI * 2); ctx.fill();
+      drawLine('P(3, 2, −1)', 536, 400, 18, '700', '#dc2626');
+      drawLine('H = ?', 536, 492, 18, '700', '#0e7490');
+      drawLine('平面 E: 2x − y + 2z = 5', 340, 558, 18, '700', '#0369a1');
+
+      state.promptConfig.grade = 'highschool';
+      state.promptConfig.subject = 'math';
+      state.promptConfig.hsTrack = 'mathA';
+      state.promptConfig.hsMultiSelect = false;
+      state.promptConfig.hs3dLatex = true;
+      loadImageFromSource(c.toDataURL('image/png'), '高二數A範例：空間向量點到平面距離', 'hs_vec3d');
+    } else if (kind === 'hs_prob') {
+      drawLine('高中數學（數 A / 數 B 共通）— 條件機率與貝氏定理素養題', 74, 96, 23, '700', '#141f33');
+      ctx.strokeStyle = '#d7e0ee';
+      ctx.beginPath(); ctx.moveTo(74, 120); ctx.lineTo(886, 120); ctx.stroke();
+
+      drawLine('某疾病在總人口中的盛行率為 2%。一種快速篩檢試劑的準確度如下：', 74, 184, 21, '600', '#141f33');
+      drawLine('• 若受測者「確實患病」，篩檢結果呈陽性的機率為 95%。', 96, 240, 20, '500', '#1e293b');
+      drawLine('• 若受測者「健康未患病」，篩檢卻誤判呈陽性（偽陽性）的機率為 5%。', 96, 290, 20, '500', '#1e293b');
+      drawLine('今隨機抽檢一人，結果呈現「陽性反應」，請問：', 74, 366, 21, '600', '#3b4cc0');
+      drawLine('(1) 請用樹狀圖或 10,000 人樣本空間面積圖，算出總共有多少人會呈陽性？', 96, 424, 20, '500', '#1e293b');
+      drawLine('(2) 在篩檢呈陽性的條件下，此人「真正患病」的條件機率最接近多少百分比？', 96, 476, 20, '500', '#1e293b');
+
+      state.promptConfig.grade = 'highschool';
+      state.promptConfig.subject = 'math';
+      state.promptConfig.hsTrack = 'mathB';
+      state.promptConfig.hsMultiSelect = false;
+      loadImageFromSource(c.toDataURL('image/png'), '高中數學範例：條件機率與貝氏定理', 'hs_prob');
     } else {
       ctx.fillStyle = '#141f33';
       ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
@@ -1479,16 +1686,17 @@
 
     dom.toolCrop.classList.toggle('is-active', tool === 'crop');
     dom.toolHighlight.classList.toggle('is-active', tool === 'highlight');
+    if (dom.toolAuxLine) dom.toolAuxLine.classList.toggle('is-active', tool === 'auxline');
     dom.toolMask.classList.toggle('is-active', tool === 'mask');
 
     dom.cropSubbar.classList.toggle('is-hidden', tool !== 'crop');
     dom.cropOverlay.classList.toggle('is-hidden', tool !== 'crop');
 
-    const isDraw = tool === 'highlight' || tool === 'mask';
+    const isDraw = tool === 'highlight' || tool === 'mask' || tool === 'auxline';
     dom.drawSubbar.classList.toggle('is-hidden', !isDraw);
-    dom.drawSubbar.classList.toggle('is-highlight-tint', tool === 'highlight');
+    dom.drawSubbar.classList.toggle('is-highlight-tint', tool === 'highlight' || tool === 'auxline');
     dom.drawSubbar.classList.toggle('is-mask-tint', tool === 'mask');
-    if (dom.toolDemoHighlight) dom.toolDemoHighlight.classList.toggle('is-hidden', tool !== 'highlight');
+    if (dom.toolDemoHighlight) dom.toolDemoHighlight.classList.toggle('is-hidden', tool !== 'highlight' && tool !== 'auxline');
     if (dom.toolDemoMask) dom.toolDemoMask.classList.toggle('is-hidden', tool !== 'mask');
     dom.editorCanvas.classList.toggle('cursor-draw', isDraw);
 
@@ -1498,6 +1706,8 @@
     } else if (tool === 'highlight') {
       if (dom.drawToolVoiceBtn) dom.drawToolVoiceBtn.dataset.voiceClip = 'tool_highlight';
       setUiText(dom.drawTipText, '紅筆模式：在圖片上圈出想問的那一題或卡關處');
+    } else if (tool === 'auxline') {
+      setUiText(dom.drawTipText, '📐 幾何輔助線直尺筆：按住起點拖曳到終點，自動拉出筆直藍色虛線輔助線！');
     } else if (tool === 'mask') {
       if (dom.drawToolVoiceBtn) dom.drawToolVoiceBtn.dataset.voiceClip = 'tool_mask';
       setUiText(dom.drawTipText, '白筆遮蓋模式：塗掉已經寫好的答案、草稿或姓名');
@@ -1575,6 +1785,71 @@
     window.removeEventListener('pointerup', onCropPointerUp);
   }
 
+  function resetDualCropUI() {
+    state.dualCropFirst = null;
+    if (dom.dualCropBadge) dom.dualCropBadge.classList.add('is-hidden');
+    if (dom.cropSubbarTip) dom.cropSubbarTip.classList.remove('is-hidden');
+    if (dom.dualCropLockBtn) setUiText(dom.dualCropLockBtn, '🧩 雙框拼圖（鎖定第 1 框）');
+    if (dom.applyCropBtn) setUiText(dom.applyCropBtn, '確認裁切');
+  }
+
+  function lockDualCropBox1() {
+    if (!state.hasImage) return;
+    if (state.dualCropFirst) {
+      resetDualCropUI();
+      showToast('已取消第 1 框鎖定，恢復單框裁切');
+      return;
+    }
+    const sx = Math.round(state.crop.x * baseCanvas.width);
+    const sy = Math.round(state.crop.y * baseCanvas.height);
+    const sw = Math.max(24, Math.round(state.crop.w * baseCanvas.width));
+    const sh = Math.max(24, Math.round(state.crop.h * baseCanvas.height));
+    state.dualCropFirst = { sx, sy, sw, sh };
+    // Shift crop box slightly downward so user can immediately frame Box 2 (figure/table)
+    state.crop = {
+      x: state.crop.x,
+      y: Math.min(0.55, state.crop.y + Math.min(0.32, state.crop.h)),
+      w: state.crop.w,
+      h: Math.min(state.crop.h, 0.4),
+    };
+    renderCropBox();
+    if (dom.dualCropBadge) dom.dualCropBadge.classList.remove('is-hidden');
+    if (dom.cropSubbarTip) dom.cropSubbarTip.classList.add('is-hidden');
+    if (dom.dualCropLockBtn) setUiText(dom.dualCropLockBtn, '✕ 取消第 1 框');
+    if (dom.applyCropBtn) setUiText(dom.applyCropBtn, '🧩 確認拼接兩框');
+    showToast('🧩 已鎖定第 1 框（題幹）！現在請框選第 2 框（附圖／表格）再按「確認拼接兩框」');
+  }
+
+  function removeRedInkFromBase() {
+    if (!state.hasImage) return;
+    pushHistory();
+    const w = baseCanvas.width;
+    const h = baseCanvas.height;
+    const imgData = baseCtx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    let cleaned = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      // Detect red/magenta/orange pen markings while preserving dark black/gray printed ink
+      const isRedPen = r > 128 && (r - g) > 38 && (r - b) > 34 && g < 175 && b < 175;
+      if (isRedPen) {
+        d[i] = 248;
+        d[i + 1] = 249;
+        d[i + 2] = 250;
+        cleaned += 1;
+      }
+    }
+    baseCtx.putImageData(imgData, 0, 0);
+    renderComposite();
+    showToast(
+      cleaned > 40
+        ? `✨ 已智慧濾除紅筆批改痕跡（共清除 ${cleaned.toLocaleString()} 個紅墨像素），可隨時按「復原」！`
+        : '✨ 已掃描圖片（未偵測到明顯紅筆筆跡，若想保留原樣可按復原）'
+    );
+  }
+
   function applyCrop() {
     if (!state.hasImage) return;
     pushHistory();
@@ -1584,18 +1859,54 @@
     const sw = Math.max(24, Math.round(state.crop.w * baseCanvas.width));
     const sh = Math.max(24, Math.round(state.crop.h * baseCanvas.height));
 
-    const cropLayer = (srcCanvas) => {
-      const tmp = document.createElement('canvas');
-      tmp.width = sw;
-      tmp.height = sh;
-      tmp.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
-      srcCanvas.width = sw;
-      srcCanvas.height = sh;
-      srcCanvas.getContext('2d').drawImage(tmp, 0, 0);
-    };
+    const first = state.dualCropFirst;
+    if (first) {
+      // Dual-Box Vertical Stitch: Box 1 (question text) on top + subtle divider + Box 2 (figure/diagram) below
+      const pad = 16;
+      const outW = Math.max(first.sw, sw);
+      const outH = first.sh + pad + sh;
+      const stitchLayer = (srcCanvas, isBase) => {
+        const tmp = document.createElement('canvas');
+        tmp.width = outW;
+        tmp.height = outH;
+        const tctx = tmp.getContext('2d');
+        if (isBase) {
+          tctx.fillStyle = '#ffffff';
+          tctx.fillRect(0, 0, outW, outH);
+        }
+        tctx.drawImage(srcCanvas, first.sx, first.sy, first.sw, first.sh, Math.round((outW - first.sw) / 2), 0, first.sw, first.sh);
+        if (isBase) {
+          tctx.strokeStyle = '#cbd5e1';
+          tctx.lineWidth = 2;
+          tctx.setLineDash([8, 6]);
+          tctx.beginPath();
+          tctx.moveTo(16, first.sh + Math.round(pad / 2));
+          tctx.lineTo(outW - 16, first.sh + Math.round(pad / 2));
+          tctx.stroke();
+          tctx.setLineDash([]);
+        }
+        tctx.drawImage(srcCanvas, sx, sy, sw, sh, Math.round((outW - sw) / 2), first.sh + pad, sw, sh);
+        srcCanvas.width = outW;
+        srcCanvas.height = outH;
+        srcCanvas.getContext('2d').drawImage(tmp, 0, 0);
+      };
+      stitchLayer(baseCanvas, true);
+      stitchLayer(overlayCanvas, false);
+      resetDualCropUI();
+    } else {
+      const cropLayer = (srcCanvas) => {
+        const tmp = document.createElement('canvas');
+        tmp.width = sw;
+        tmp.height = sh;
+        tmp.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        srcCanvas.width = sw;
+        srcCanvas.height = sh;
+        srcCanvas.getContext('2d').drawImage(tmp, 0, 0);
+      };
+      cropLayer(baseCanvas);
+      cropLayer(overlayCanvas);
+    }
 
-    cropLayer(baseCanvas);
-    cropLayer(overlayCanvas);
     setActiveTool(null);
     renderComposite();
 
@@ -1607,7 +1918,11 @@
       );
       dom.nextCropBar.classList.remove('is-hidden');
     }
-    showToast(`已完成第 ${state.cropCount} 題裁切！下載或存進錯題本後，可一鍵繼續裁下一題`);
+    showToast(
+      first
+        ? `🧩 已完成雙框拼接裁切（題幹＋附圖合為一張）！`
+        : `已完成第 ${state.cropCount} 題裁切！下載或存進錯題本後，可一鍵繼續裁下一題`
+    );
     triggerStarBurst(dom.nextCropBar || dom.downloadImageBtn, 'amber');
     hopMascot();
     playEncourageCue('cue_crop_done');
@@ -1649,6 +1964,24 @@
   // --------------------------------------------------------------------------
   let isDrawing = false;
   let lastDrawPt = null;
+  let auxStartPt = null;
+  let auxSnapshot = null;
+
+  function applyCanvasZoom(zoomFactor) {
+    const z = [1, 1.5, 2].includes(Number(zoomFactor)) ? Number(zoomFactor) : 1;
+    state.canvasZoom = z;
+    if (dom.canvasWrapper) {
+      dom.canvasWrapper.style.width = z === 1 ? '' : `${Math.round(z * 100)}%`;
+    }
+    if (dom.canvasStage) {
+      dom.canvasStage.classList.toggle('is-zoomed', z > 1);
+    }
+    if (dom.canvasZoomBar) {
+      dom.canvasZoomBar.querySelectorAll('.canvas-zoom-btn').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.dataset.zoom) === z);
+      });
+    }
+  }
 
   function getCanvasPoint(e) {
     const rect = dom.editorCanvas.getBoundingClientRect();
@@ -1662,12 +1995,20 @@
   }
 
   function onCanvasPointerDown(e) {
-    if (state.activeTool !== 'highlight' && state.activeTool !== 'mask') return;
+    if (state.activeTool !== 'highlight' && state.activeTool !== 'mask' && state.activeTool !== 'auxline') return;
     e.preventDefault();
     pushHistory();
     isDrawing = true;
     const pt = getCanvasPoint(e);
     lastDrawPt = pt;
+
+    if (state.activeTool === 'auxline') {
+      auxStartPt = pt;
+      auxSnapshot = overlayCtx.getImageData(0, 0, overlayCanvas.width, overlayCanvas.height);
+      state.usedAuxLine = true;
+      dom.editorCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
 
     const strokeW = Math.max(4, state.brushSize * pt.scale * 0.75);
     overlayCtx.save();
@@ -1697,6 +2038,34 @@
     if (!isDrawing || !lastDrawPt) return;
     e.preventDefault();
     const pt = getCanvasPoint(e);
+
+    if (state.activeTool === 'auxline' && auxStartPt && auxSnapshot) {
+      overlayCtx.putImageData(auxSnapshot, 0, 0);
+      let ex = pt.x;
+      let ey = pt.y;
+      const dx = ex - auxStartPt.x;
+      const dy = ey - auxStartPt.y;
+      if (Math.abs(dx) > 20 && Math.abs(dy / dx) < 0.07) ey = auxStartPt.y;
+      else if (Math.abs(dy) > 20 && Math.abs(dx / dy) < 0.07) ex = auxStartPt.x;
+
+      overlayCtx.save();
+      overlayCtx.strokeStyle = '#1d4ed8';
+      overlayCtx.lineWidth = Math.max(3, state.brushSize * pt.scale * 0.28);
+      overlayCtx.lineCap = 'round';
+      overlayCtx.setLineDash([Math.max(10, 12 * pt.scale), Math.max(6, 7 * pt.scale)]);
+      overlayCtx.beginPath();
+      overlayCtx.moveTo(auxStartPt.x, auxStartPt.y);
+      overlayCtx.lineTo(ex, ey);
+      overlayCtx.stroke();
+      overlayCtx.setLineDash([]);
+      overlayCtx.fillStyle = '#1d4ed8';
+      overlayCtx.beginPath(); overlayCtx.arc(auxStartPt.x, auxStartPt.y, 4 * pt.scale, 0, Math.PI * 2); overlayCtx.fill();
+      overlayCtx.beginPath(); overlayCtx.arc(ex, ey, 4 * pt.scale, 0, Math.PI * 2); overlayCtx.fill();
+      overlayCtx.restore();
+      renderComposite();
+      return;
+    }
+
     const strokeW = Math.max(4, state.brushSize * pt.scale * 0.75);
 
     overlayCtx.save();
@@ -1720,6 +2089,8 @@
     if (!isDrawing) return;
     isDrawing = false;
     lastDrawPt = null;
+    auxStartPt = null;
+    auxSnapshot = null;
     try {
       dom.editorCanvas.releasePointerCapture(e.pointerId);
     } catch (_) {
@@ -1908,7 +2279,11 @@
       '• 若辨識為【生活／資訊／綜合】：演算法步驟視覺化、生活情境流程圖與互動分類對照卡片。',
     ].join('\n');
     const activeVisualToolkit = isHighSchool && cfg.subject === 'auto' ? highSchoolVisualToolkit : subj.visualToolkit;
-    const selectedTopicObj = subj.topics.find((t) => t.value === cfg.topic);
+    const activeTopicsPool = isHighSchool && cfg.subject === 'math' ? HS_MATH_TOPICS : subj.topics;
+    const selectedTopicObj = activeTopicsPool.find((t) => t.value === cfg.topic);
+    const isDiagnoseMode = cfg.guidance === 'diagnose';
+    const isHsMathActive = isHighSchool && (cfg.subject === 'math' || cfg.subject === 'auto');
+    const hsTrackObj = HS_TRACK_PROFILES[cfg.hsTrack] || HS_TRACK_PROFILES.mathA;
     const topicHint =
       cfg.topic === 'auto'
         ? cfg.subject === 'auto'
@@ -1924,11 +2299,15 @@
       '',
       '【最重要的教學鐵律：絕對不能一次給答案！】',
       '1. 嚴格禁止在對話文字、圖形或動畫裡提前洩漏最終答案、正確選項、完整算式或全部解析。',
-      isStepLock
-        ? '2. 請採用「Canvas 關卡鎖定式（Step-by-Step）」互動網頁：未解鎖的關卡必須鎖定，只有當我在畫面中（或對話裡）答對本關互動確認題後，才解鎖下一關動畫！'
-        : cfg.guidance === 'strict'
-          ? '2. 每次回覆「只推進 1 個非常小的步驟」，並同步更新 Canvas 呈現該步驟的圖形動畫；回覆結尾必問 1 個簡單明確的小問題並立刻停下來等我回答。'
-          : '2. 每次回覆只講解「1 個小階段」，先用圖形動畫幫我整理線索並提供簡單填空或二選一提示，等我回覆後再更新下一步動畫。',
+      isDiagnoseMode
+        ? '2. 【🩺 手寫算式找錯診斷模式（極重要！）】圖片中包含我已經寫到一半的手寫算式或過程。請你先逐行辨識我的作法，**在 Canvas 用紅框只標出「第一個出錯的步驟或觀念漏洞」並用圖形解釋為什麼那一步不成立**，接著引導我自己修正那一步；**絕不從頭重講廢話，也絕對不可直接寫出後面正確算式與最終答案！**'
+        : isStepLock
+          ? (isHsMathActive && cfg.hsMultiSelect
+              ? '2. 【✅ 學測多選題 5 選項逐一攻防模式】請在 Canvas 上方建立 `(1)(2)(3)(4)(5)` 五個獨立選項關卡徽章！針對每個選項先讓我點擊判斷「⭕ 正確／❌ 錯誤」，答對才解鎖該選項視覺驗證；若該選項為錯誤，**必須在圖形上直接動畫拉出一個「具體數字或幾何反例」**打破它，絕不一次揭曉五個選項答案！'
+              : '2. 請採用「Canvas 關卡鎖定式（Step-by-Step）」互動網頁：未解鎖的關卡必須鎖定，只有當我在畫面中（或對話裡）答對本關互動確認題後，才解鎖下一關動畫！')
+          : cfg.guidance === 'strict'
+            ? '2. 每次回覆「只推進 1 個非常小的步驟」，並同步更新 Canvas 呈現該步驟的圖形動畫；回覆結尾必問 1 個簡單明確的小問題並立刻停下來等我回答。'
+            : '2. 每次回覆只講解「1 個小階段」，先用圖形動畫幫我整理線索並提供簡單填空或二選一提示，等我回覆後再更新下一步動畫。',
       '3. 如果我答錯或卡住了，不要直接公布正確答案，請先溫柔鼓勵我，再用更清楚的視覺動畫提示引導我再試一次。',
       `4. 語氣與風格：${g.tone}`,
       '',
@@ -1939,7 +2318,24 @@
     ];
 
     if (cfg.promptDensity === 'compact') {
-      return buildCompactPrompt(cfg, { ...subj, roleLabel: effectiveRoleLabel }, g, isStepLock);
+      return buildCompactPrompt(cfg, { ...subj, roleLabel: effectiveRoleLabel }, g, isStepLock, {
+        isDiagnoseMode,
+        isHsMathActive,
+        hsTrackObj,
+      });
+    }
+
+    if (isHsMathActive) {
+      lines.push('', `【🏛️ 高中數學 108 課綱專屬引擎：${hsTrackObj.label}】`, `- ${hsTrackObj.directive}`);
+      if (cfg.hsDomainCheck) {
+        lines.push('- 🚧 **強制第 1 關「定義域與分類討論掃雷」**：解題前必先讓學生檢核本題隱藏的前提條件（如對數真數>0、底數>0且≠1、分母≠0、根號內≥0、二次項係數 a=0 討論、sin/cos 範圍 [-1,1] 或空間歪斜/平行特例），掃雷通過再進推導！');
+      }
+      if (cfg.hsMultiSelect) {
+        lines.push('- ✅ **學測多選題 5 選項逐一攻防**：Canvas 改採 `(1)(2)(3)(4)(5)` 五個獨立選項檢核頁籤；每個錯誤選項都必須在圖形上拉出「具體反例」視覺打臉，讓學生徹底看穿特例陷阱！');
+      }
+      if (cfg.hs3dLatex) {
+        lines.push('- 🧊 **偽 3D 空間互動＋參數滑桿＋零 CDN 教科書排版**：若為空間向量／直線平面／圓錐曲線題，請用純 `<canvas>` 實作滑鼠拖曳偽 3D 視角旋轉並附參數滑桿；所有數學算式不連外部 CDN，改用 HTML/CSS 橫線分式（`display:inline-flex;flex-direction:column`）、`<sup>`/`<sub>` 與標準 Unicode 數學符號（∫, ∑, √, θ, ∞, ≤, ≥）排出教科書級算式！');
+      }
     }
 
     if (cfg.interactiveAnim) {
@@ -2059,8 +2455,9 @@
     return lines.filter((line) => line !== null && line !== undefined).join('\n');
   }
 
-  // Compact High-Adherence Prompt (~900 chars, optimized for Free Gemini Canvas guaranteed rendering)
-  function buildCompactPrompt(cfg, subj, g, isStepLock) {
+  // Compact High-Adherence Prompt (~950 chars, optimized for Free Gemini Canvas guaranteed rendering)
+  function buildCompactPrompt(cfg, subj, g, isStepLock, extra = {}) {
+    const { isDiagnoseMode = false, isHsMathActive = false, hsTrackObj = HS_TRACK_PROFILES.mathA } = extra;
     const aiTool =
       cfg.aiTarget === 'gemini'
         ? '完整可執行的 ```html 單一 HTML 網頁程式碼（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，讓 Gemini Canvas 觸發互動預覽；嚴禁做成 Markdown 純文字文件，不連任何外部 CDN）'
@@ -2072,22 +2469,34 @@
       .filter((k) => KNOWLEDGE_CATALOG[k])
       .map((k) => KNOWLEDGE_CATALOG[k].title);
 
+    const stepRule = isDiagnoseMode
+      ? '【🩺 手寫找錯診斷】先讀懂圖片中我的手寫算式，只在 Canvas 用紅框標出「第一個出錯的步驟與原因」並引導我自己改，絕不重頭講也不直接給正解！'
+      : isHsMathActive && cfg.hsMultiSelect
+        ? '【✅ 學測多選 5 選項攻防】Canvas 上方做 (1)~(5) 五個獨立關卡，先讓我判對錯再解鎖視覺驗證，錯選項必拉出具體圖形反例！'
+        : isStepLock
+          ? '採 4 關卡鎖定（找線索→找方法→動手推理→動畫驗算），答對本關才解鎖下一關！'
+          : '每回合只走 1 小步並更新圖形動畫，結尾問 1 個簡單問題停住等我回答！';
+
     const out = [
       `你是「${g.label} ${subj.roleLabel}」（繁體中文、${cfg.grade === 'highschool' ? '台灣 108 課綱' : '台灣國中 108 課綱'}用語）。`,
       '請看我上傳的圖片，自動辨識【科目、題型與題目】，用「免費互動圖形與動畫」一步步引導我自己解題！',
       '',
       '【Canvas 圖形必顯示 4 大鐵律（嚴防空口假裝與空白畫布！）】',
-      `1. **務必真的輸出程式碼**：你必須在本次回覆中「實際寫出」${aiTool}（精簡完整 ≤220 行），**絕對禁止只口頭說「我已經在右邊準備好、請點 Preview」卻沒有輸出 HTML 程式碼！**`,
+      `1. **務必真的輸出程式碼**：你必須在本次回覆中「實際寫出」${aiTool}（精簡完整 ≤230 行），**絕對禁止只口頭說「我已經在右邊準備好、請點 Preview」卻沒有輸出 HTML 程式碼！**`,
       '2. **首幀靜態 SVG 立即有圖**：第 1 關彩色圖解必須直接靜態寫在 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" style="display:block;width:100%;max-width:640px;height:auto;min-height:260px;background:#fff;border-radius:12px;">` 標籤內（字體 ≥18px；藍＝已知、橘＝問號、綠＝答對），打開「預覽（Preview）」立刻看見彩色圖形！',
       '3. **嚴禁空白地雷**：絕對禁止用 `document.createElement("svg"/"rect"/"circle")` 建立 SVG（會隱形空白！）；動畫一律用靜態寫好的 `<svg>` 元件 ＋ CSS `@keyframes` ＋ JS 切換 class，附「▶ 播放」「↻ 重播」「💡 提示」按鈕。',
-      '4. **嚴禁暴雷**：絕不可提前給最終答案、正確選項或完整算式；' +
-        (isStepLock
-          ? '採 4 關卡鎖定（找線索→找方法→動手推理→動畫驗算），答對本關才解鎖下一關！'
-          : '每回合只走 1 小步並更新圖形動畫，結尾問 1 個簡單問題停住等我回答！'),
+      '4. **嚴禁暴雷**：絕不可提前給最終答案、正確選項或完整算式；' + stepRule,
     ];
 
+    if (isHsMathActive) {
+      const hsBits = [`軌道：${hsTrackObj.label}`];
+      if (cfg.hsDomainCheck) hsBits.push('第 1 關必先做「🚧 定義域與分類討論掃雷（真數>0、底數≠1、分母≠0、a=0）」');
+      if (cfg.hs3dLatex) hsBits.push('空間幾何用 `<canvas>` 支援滑鼠偽 3D 旋轉＋參數滑桿；算式以零 CDN CSS 橫線分數與標準數學符號（√, ∫, θ, ≤）排版');
+      out.push(`5. **🏛️ 高中數學強化**：${hsBits.join('；')}。`);
+    }
+
     if (cfg.voiceReadAloud) {
-      out.push('5. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字精簡好讀。');
+      out.push('• 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字精簡好讀。');
     }
 
     if (selectedKnowledge.length > 0) {
@@ -2115,7 +2524,9 @@
     }
 
     if (state.usedHighlight) out.push('- 🖍️ 請優先引導圖片中紅筆圈起來的題目。');
+    if (state.usedAuxLine) out.push('- 📐 圖片中我有畫藍色虛線幾何輔助線，請先看我畫的輔助線方向是否正確並用動畫引導！');
     if (state.usedMask) out.push('- ⬜ 請忽略圖片中白色塗蓋區域。');
+    if (state.situationNote) out.push(`- ⚡ 學生本次情境需求：${state.situationNote}`);
 
     out.push(
       '',
@@ -2184,6 +2595,26 @@
     dom.toggleNoSpoilerAnim.checked = cfg.noSpoilerAnim;
     dom.toggleBonusQuiz.checked = cfg.bonusQuiz;
     if (dom.toggleVoiceReadAloud) dom.toggleVoiceReadAloud.checked = !!cfg.voiceReadAloud;
+
+    // Sync High School Math Dedicated Engine Panel
+    const showHsMathPanel = cfg.grade === 'highschool' && (cfg.subject === 'auto' || cfg.subject === 'math');
+    if (dom.hsMathPanel) {
+      dom.hsMathPanel.classList.toggle('is-hidden', !showHsMathPanel);
+    }
+    if (dom.hsTrackGroup) {
+      dom.hsTrackGroup.querySelectorAll('.hs-track-pill').forEach((btn) => {
+        const on = btn.dataset.hsTrack === (cfg.hsTrack || 'mathA');
+        btn.classList.toggle('is-selected', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    }
+    if (dom.toggleHsMultiSelect) dom.toggleHsMultiSelect.checked = !!cfg.hsMultiSelect;
+    if (dom.toggleHsDomainCheck) dom.toggleHsDomainCheck.checked = cfg.hsDomainCheck !== false;
+    if (dom.toggleHs3dLatex) dom.toggleHs3dLatex.checked = cfg.hs3dLatex !== false;
+
+    // Sync Sample Band (auto-switch to HS samples when selecting highschool)
+    switchSampleBand(cfg.grade === 'highschool' ? 'hs' : 'jh');
+
     dom.confusedPartInput.value = cfg.confusedPart || '';
     dom.wantToKnowInput.value = cfg.wantToKnow || '';
     renderLinkedMathWordPill();
@@ -2193,12 +2624,29 @@
     updatePromptOutput();
   }
 
+  function switchSampleBand(band) {
+    const isHs = band === 'hs';
+    if (dom.sampleButtonsJh) dom.sampleButtonsJh.classList.toggle('is-hidden', isHs);
+    if (dom.sampleButtonsHs) dom.sampleButtonsHs.classList.toggle('is-hidden', !isHs);
+    if (dom.sampleBandTabs) {
+      dom.sampleBandTabs.querySelectorAll('.sample-band-tab').forEach((t) => {
+        const on = t.dataset.sampleBand === (isHs ? 'hs' : 'jh');
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+    }
+  }
+
   function savePreferences() {
     try {
       const {
         subject,
         aiTarget,
         grade,
+        hsTrack,
+        hsMultiSelect,
+        hsDomainCheck,
+        hs3dLatex,
         guidance,
         animMode,
         promptDensity,
@@ -2214,6 +2662,10 @@
           subject,
           aiTarget,
           grade,
+          hsTrack,
+          hsMultiSelect,
+          hsDomainCheck,
+          hs3dLatex,
           guidance,
           animMode,
           promptDensity,
@@ -2494,15 +2946,141 @@
     }
   }
 
+  function isMistakeDue(item) {
+    if (!item || item.mastered) return false;
+    const dueTs = item.nextReviewAt ? new Date(item.nextReviewAt).getTime() : new Date(item.createdAt || 0).getTime() + 86400000;
+    return Date.now() >= dueTs;
+  }
+
+  function formatSrsStatus(item) {
+    if (item.mastered) return '✅ 已完全精熟';
+    const dueTs = item.nextReviewAt ? new Date(item.nextReviewAt).getTime() : new Date(item.createdAt || 0).getTime() + 86400000;
+    const diffDays = Math.ceil((dueTs - Date.now()) / 86400000);
+    const rev = Number(item.reviewCount) || 0;
+    if (diffDays <= 0) return `🔥 今日待複習（第 ${rev + 1} 輪）`;
+    return `📅 ${diffDays} 天後複習（已完成 ${rev} 輪）`;
+  }
+
+  function loadExamCountdown() {
+    if (!dom.examDaysBadge) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(EXAM_COUNTDOWN_KEY) || 'null');
+      if (saved && saved.date) {
+        if (dom.examNameInput) dom.examNameInput.value = saved.name || '段考／會考';
+        if (dom.examDateInput) dom.examDateInput.value = saved.date;
+        const target = new Date(`${saved.date}T00:00:00`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const days = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+        const label = saved.name || '目標考試';
+        if (days > 0) setUiText(dom.examDaysBadge, `⏳ 距離「${label}」倒數 ${days} 天`);
+        else if (days === 0) setUiText(dom.examDaysBadge, `🔥 今天就是「${label}」，加油！`);
+        else setUiText(dom.examDaysBadge, `✨「${label}」已結束，可設定下次目標`);
+        return;
+      }
+    } catch (_) {}
+    setUiText(dom.examDaysBadge, '⏳ 設定段考／會考／學測倒數');
+  }
+
+  function saveExamCountdown() {
+    const name = (dom.examNameInput && dom.examNameInput.value.trim()) || '段考／會考';
+    const date = dom.examDateInput && dom.examDateInput.value;
+    if (!date) {
+      showToast('請先選擇考試日期！');
+      return;
+    }
+    try {
+      localStorage.setItem(EXAM_COUNTDOWN_KEY, JSON.stringify({ name, date }));
+    } catch (_) {}
+    loadExamCountdown();
+    showToast(`⏳ 已設定「${name}」倒數計時！`);
+  }
+
+  async function copyVariantQuizPrompt(item) {
+    const subjName = (SUBJECT_CATALOG[item.subject] || SUBJECT_CATALOG.auto).name;
+    const gMap = { g7: '國一（七年級）', g8: '國二（八年級）', g9: '國三（九年級・會考）', highschool: '高中（108 課綱學測／分科）' };
+    const gLabel = gMap[item.grade] || '國中';
+    const mwPart = item.linkedMathWord && item.linkedMathWord.title
+      ? `核心觀念：「${item.linkedMathWord.title}」（必檢迷思：${item.linkedMathWord.misconception || item.linkedMathWord.summary || '核心原理'}）`
+      : '';
+    const notePart = item.confusedPart || item.wantToKnow || '';
+    const prompt = [
+      `你是「台灣 ${gLabel} ${subjName} 互動家教老師」（繁體中文、108 課綱用語）。`,
+      '我先前在錯題本收藏了一道卡關題，請針對同一核心觀念，**換全新數字與生活情境出 3 題「由淺入深的變式類題」**（基礎題 → 變化題 → 易錯陷阱題），幫我檢驗是否真正學會！',
+      mwPart ? `- ${mwPart}` : '',
+      notePart ? `- 我先前卡關的地方：${notePart}` : '',
+      '',
+      '【互動測驗規則（嚴禁一次給答案！）】',
+      '1. 請務必開啟 Gemini Canvas 輸出完整自包含 `<!DOCTYPE html>` 單頁互動測驗（不連外部 CDN、靜態寫好 SVG 圖解），一次只顯示 1 題！',
+      '2. 每題提供互動選項與「💡 圖形提示」按鈕；答錯時用圖形指出盲點讓我重試，答對才解鎖下一題！',
+      '3. 3 題全過關後，用 1 句好記的口訣總結我的進步與考前避坑重點！',
+    ].filter(Boolean).join('\n');
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(prompt);
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = prompt;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+      showToast('🎲 已複製「3 題變式類題練習」Prompt！貼到 Gemini（開 Canvas）即可檢驗實力！');
+    } catch (_) {
+      showToast('無法自動複製，請再試一次');
+    }
+  }
+
+  function updateStudyDashboard() {
+    const dueCount = state.mistakes.filter(isMistakeDue).length;
+    if (dom.dashDuePill) {
+      setUiText(dom.dashDuePill, `📅 待複習 ${dueCount} 題`);
+      dom.dashDuePill.classList.toggle('is-alert', dueCount > 0);
+    }
+    if (dom.dashMissionPill) {
+      let cleared = 0;
+      try {
+        const arr = JSON.parse(localStorage.getItem('jh_math_words_missions_v1') || '[]');
+        if (Array.isArray(arr)) cleared = arr.length;
+      } catch (_) {}
+      setUiText(dom.dashMissionPill, `🎯 破關 ${cleared}/36`);
+    }
+    if (dom.dashCountdownPill) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(EXAM_COUNTDOWN_KEY) || 'null');
+        if (saved && saved.date) {
+          const target = new Date(`${saved.date}T00:00:00`);
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const days = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+          if (days >= 0) {
+            setUiText(dom.dashCountdownPill, `⏳ 距${saved.name || '考試'} ${days}天`);
+            dom.dashCountdownPill.classList.remove('is-hidden');
+            return;
+          }
+        }
+      } catch (_) {}
+      dom.dashCountdownPill.classList.add('is-hidden');
+    }
+  }
+
   function updateNotebookBadge() {
     if (dom.notebookCountBadge) {
       dom.notebookCountBadge.textContent = String(state.mistakes.length);
     }
+    const dueCount = state.mistakes.filter(isMistakeDue).length;
+    if (dom.notebookDueBadge) {
+      dom.notebookDueBadge.textContent = String(dueCount);
+      dom.notebookDueBadge.classList.toggle('is-hidden', dueCount === 0);
+    }
+    updateStudyDashboard();
   }
 
   function getFilteredMistakes() {
     const f = state.nbFilter || 'all';
     if (f === 'all') return state.mistakes;
+    if (f === 'due') return state.mistakes.filter(isMistakeDue);
     if (f === 'unmastered') return state.mistakes.filter((m) => !m.mastered);
     return state.mistakes.filter((m) => m.subject === f);
   }
@@ -2597,6 +3175,11 @@
       setUiText(note, noteText);
       body.appendChild(note);
 
+      const srsTag = document.createElement('span');
+      srsTag.className = `nb-srs-tag${isMistakeDue(item) ? ' is-due' : ''}`;
+      setUiText(srsTag, formatSrsStatus(item));
+      body.appendChild(srsTag);
+
       if (item.linkedMathWord && item.linkedMathWord.title) {
         const mw = item.linkedMathWord;
         const mwTag = document.createElement('span');
@@ -2670,6 +3253,31 @@
 
       actions.appendChild(masterBtn);
       actions.appendChild(reloadBtn);
+
+      if (!item.mastered) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'btn btn-secondary';
+        setUiText(revBtn, '📅 完成本輪複習');
+        revBtn.addEventListener('click', async () => {
+          const nextCount = (Number(item.reviewCount) || 0) + 1;
+          const days = SRS_INTERVALS_DAYS[Math.min(nextCount, SRS_INTERVALS_DAYS.length - 1)];
+          item.reviewCount = nextCount;
+          item.nextReviewAt = new Date(Date.now() + days * 86400000).toISOString();
+          await dbPutMistake(item);
+          renderNotebook();
+          showToast(`📅 太棒了！已完成第 ${nextCount} 輪複習，系統已排定 ${days} 天後再次提醒！`);
+        });
+        actions.appendChild(revBtn);
+      }
+
+      const variantBtn = document.createElement('button');
+      variantBtn.type = 'button';
+      variantBtn.className = 'btn btn-secondary nb-variant-btn';
+      setUiText(variantBtn, '🎲 出 3 題變式類題');
+      variantBtn.title = '一鍵複製變式類題 Prompt，讓 Gemini 換數字出 3 題檢驗是否真懂';
+      variantBtn.addEventListener('click', () => copyVariantQuizPrompt(item));
+      actions.appendChild(variantBtn);
 
       if (item.linkedMathWord && Number.isInteger(item.linkedMathWord.id)) {
         const mwBtn = document.createElement('button');
@@ -2756,6 +3364,8 @@
       linkedMathWord: savedMathWord,
       imageDataUrl: thumb.toDataURL('image/jpeg', 0.86),
       mastered: false,
+      reviewCount: 0,
+      nextReviewAt: new Date(now.getTime() + 86400000).toISOString(),
     };
 
     state.mistakes.unshift(entry);
@@ -2868,30 +3478,41 @@
     g7: [100, 105, 106],        // 正負數與數線、一元一次不等式、二元一次聯立方程式
     g8: [112, 115, 116],        // 乘法公式、畢氏定理、因式分解十字交乘
     g9: [125, 127, 128],        // 相似三角形、圓心角圓周角、三角形三心
-    highschool: [115, 125, 129],
+    highschool: [204, 211, 217], // 廣義角與單位圓、二階矩陣線性變換、導數與切線斜率
   };
 
   let activeMathUnitId = -1;
   let mathTwinsBand = 'jh';
 
   function getAllMathUnits() {
-    if (Array.isArray(window.ALL_MATH_WORDS_INDEX)) return window.ALL_MATH_WORDS_INDEX;
-    return Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    const base = Array.isArray(window.ALL_MATH_WORDS_INDEX)
+      ? window.ALL_MATH_WORDS_INDEX
+      : (Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : []);
+    const hs = Array.isArray(window.HS_MATH_WORDS_INDEX) ? window.HS_MATH_WORDS_INDEX : [];
+    return hs.length && !base.some((u) => u.id >= 200) ? [...base, ...hs] : base;
   }
 
   function getMathUnitByIdSafe(id) {
-    if (typeof window.getMathUnitById === 'function') return window.getMathUnitById(id);
-    return getAllMathUnits().find((u) => u.id === Number(id)) || null;
+    const num = Number(id);
+    if (num >= 200 && Array.isArray(window.HS_MATH_WORDS_INDEX)) {
+      return window.HS_MATH_WORDS_INDEX.find((u) => u.id === num) || null;
+    }
+    if (typeof window.getMathUnitById === 'function') return window.getMathUnitById(num);
+    return getAllMathUnits().find((u) => u.id === num) || null;
   }
 
   function formatMathUnitGrade(g) {
     const n = Number(g);
+    if (n >= 10) return `高中 ${n} 年級`;
     if (n >= 7) return `國中 ${n} 年級`;
     return `國小 ${n} 年級`;
   }
 
   function formatMathUnitShortGrade(g) {
     const n = Number(g);
+    if (n === 10) return '高一';
+    if (n === 11) return '高二';
+    if (n === 12) return '高三';
     if (n === 7) return '國一';
     if (n === 8) return '國二';
     if (n === 9) return '國三';
@@ -2913,7 +3534,23 @@
 
   function getCurrentThemeKey() {
     const t = document.documentElement.dataset.theme || 'warm';
-    return t === 'mint' || t === 'contrast' ? t : 'paper';
+    return t === 'mint' || t === 'contrast' || t === 'dark' ? t : 'paper';
+  }
+
+  function syncHsMathWordsIframe(payload = {}) {
+    if (!dom.hsMathWordsFrame || !state.hsMathWordsFrameLoaded) return;
+    const msg = {
+      type: 'HS_MATH_WORDS_SYNC',
+      theme: getCurrentThemeKey(),
+      ...payload,
+    };
+    if (!state.hsMathWordsFrameReady || !dom.hsMathWordsFrame.contentWindow) {
+      state.hsMathWordsPendingSync = msg;
+      return;
+    }
+    try {
+      dom.hsMathWordsFrame.contentWindow.postMessage(msg, '*');
+    } catch (_) {}
   }
 
   function syncJhMathWordsIframe(payload = {}) {
@@ -2933,9 +3570,11 @@
   }
 
   function syncMathWordsIframe(payload = {}) {
-    // Keep both Junior High and Elementary iframes in sync for theme/stop commands
+    // Keep Junior High, High School and Elementary iframes in sync for theme/stop commands
     if (payload.theme || payload.stop) {
-      syncJhMathWordsIframe({ theme: payload.theme || getCurrentThemeKey(), stop: !!payload.stop });
+      const th = payload.theme || getCurrentThemeKey();
+      syncJhMathWordsIframe({ theme: th, stop: !!payload.stop });
+      syncHsMathWordsIframe({ theme: th, stop: !!payload.stop });
     }
     if (!dom.mathWordsFrame || !state.mathWordsFrameLoaded) return;
     const msg = {
@@ -3136,7 +3775,7 @@
   }
 
   function switchMathWordsTab(tab, { band = null, highlightTwinId = '' } = {}) {
-    const valid = ['jh', 'elem', 'twins'].includes(tab) ? tab : 'jh';
+    const valid = ['jh', 'hs', 'elem', 'twins'].includes(tab) ? tab : 'jh';
     state.activeMathWordsTab = valid;
 
     if (dom.mathWordsModeTabs) {
@@ -3151,15 +3790,16 @@
     if (dom.mathWordsTwinsView) dom.mathWordsTwinsView.classList.toggle('is-hidden', !isTwins);
     if (dom.mathWordsIframeWrap) dom.mathWordsIframeWrap.classList.toggle('is-hidden', isTwins);
     if (dom.jhMathWordsFrame) dom.jhMathWordsFrame.classList.toggle('is-hidden', valid !== 'jh');
+    if (dom.hsMathWordsFrame) dom.hsMathWordsFrame.classList.toggle('is-hidden', valid !== 'hs');
     if (dom.mathWordsFrame) dom.mathWordsFrame.classList.toggle('is-hidden', valid !== 'elem');
 
     if (dom.mathWordsOpenNewTabLink) {
-      dom.mathWordsOpenNewTabLink.href = valid === 'elem' ? 'math-words.html' : 'jh-math-words.html';
+      dom.mathWordsOpenNewTabLink.href = valid === 'elem' ? 'math-words.html' : valid === 'hs' ? 'hs-math-words.html' : 'jh-math-words.html';
     }
     if (dom.toggleMathTwinsBtn) {
       dom.toggleMathTwinsBtn.classList.toggle('is-active', isTwins);
       dom.toggleMathTwinsBtn.setAttribute('aria-pressed', String(isTwins));
-      setUiText(dom.toggleMathTwinsBtn, isTwins ? '📐 回到國中 36 單元' : '⚡ 24 對易混詞比一比');
+      setUiText(dom.toggleMathTwinsBtn, isTwins ? '📐 回到互動動畫' : '⚡ 24 對易混詞比一比');
     }
 
     if (isTwins) {
@@ -3167,16 +3807,26 @@
       if (dom.mathWordsLadderBar) dom.mathWordsLadderBar.classList.add('is-hidden');
       const targetBand = band || (highlightTwinId ? 'all' : mathTwinsBand);
       renderMathTwinsGrid(targetBand, highlightTwinId);
+    } else if (valid === 'hs') {
+      syncJhMathWordsIframe({ stop: true });
+      if (!state.hsMathWordsFrameLoaded && dom.hsMathWordsFrame) {
+        state.hsMathWordsFrameLoaded = true;
+        state.hsMathWordsFrameReady = false;
+        dom.hsMathWordsFrame.src = 'hs-math-words.html';
+      }
+      renderMathWordsLadder(activeMathUnitId >= 200 ? activeMathUnitId : -1);
     } else if (valid === 'jh') {
+      syncHsMathWordsIframe({ stop: true });
       syncMathWordsIframe({ stop: true });
       if (!state.jhMathWordsFrameLoaded && dom.jhMathWordsFrame) {
         state.jhMathWordsFrameLoaded = true;
         state.jhMathWordsFrameReady = false;
         dom.jhMathWordsFrame.src = 'jh-math-words.html';
       }
-      renderMathWordsLadder(activeMathUnitId >= 100 ? activeMathUnitId : -1);
+      renderMathWordsLadder(activeMathUnitId >= 100 && activeMathUnitId < 200 ? activeMathUnitId : -1);
     } else {
       syncJhMathWordsIframe({ stop: true });
+      syncHsMathWordsIframe({ stop: true });
       if (!state.mathWordsFrameLoaded && dom.mathWordsFrame) {
         state.mathWordsFrameLoaded = true;
         state.mathWordsFrameReady = false;
@@ -3345,10 +3995,44 @@
     dom.mathWordsModal.classList.remove('is-hidden');
 
     const isElemUnit = Number.isInteger(unitId) && unitId >= 0 && unitId < 100;
-    const isJhUnit = Number.isInteger(unitId) && unitId >= 100;
-    const targetTab = tab || (isElemUnit ? 'elem' : isJhUnit ? 'jh' : (Number.isInteger(grade) && grade <= 6 ? 'elem' : 'jh'));
+    const isJhUnit = Number.isInteger(unitId) && unitId >= 100 && unitId < 200;
+    const isHsUnit = Number.isInteger(unitId) && unitId >= 200;
+    const targetTab =
+      tab ||
+      (isHsUnit
+        ? 'hs'
+        : isElemUnit
+          ? 'elem'
+          : isJhUnit
+            ? 'jh'
+            : Number.isInteger(grade) && grade >= 10
+              ? 'hs'
+              : Number.isInteger(grade) && grade <= 6
+                ? 'elem'
+                : state.promptConfig.grade === 'highschool'
+                  ? 'hs'
+                  : 'jh');
 
-    if (targetTab === 'jh' && dom.jhMathWordsFrame) {
+    if (targetTab === 'hs' && dom.hsMathWordsFrame) {
+      switchMathWordsTab('hs');
+      const syncPayload = { theme: getCurrentThemeKey() };
+      if (isHsUnit) {
+        syncPayload.unitId = unitId;
+        renderMathWordsLadder(unitId);
+      } else {
+        if (Number.isInteger(grade) && grade >= 10) syncPayload.grade = grade;
+        if (query) syncPayload.query = query;
+        renderMathWordsLadder(-1);
+      }
+      if (!state.hsMathWordsFrameLoaded) {
+        state.hsMathWordsFrameLoaded = true;
+        state.hsMathWordsFrameReady = false;
+        state.hsMathWordsPendingSync = { type: 'HS_MATH_WORDS_SYNC', ...syncPayload };
+        dom.hsMathWordsFrame.src = 'hs-math-words.html';
+      } else {
+        syncHsMathWordsIframe(syncPayload);
+      }
+    } else if (targetTab === 'jh' && dom.jhMathWordsFrame) {
       switchMathWordsTab('jh');
       const syncPayload = { theme: getCurrentThemeKey() };
       if (isJhUnit) {
@@ -3590,7 +4274,8 @@
     await copyPromptText();
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
     if (aiName === 'Gemini') {
-      showToast('已複製 Prompt 並開啟 Gemini！記得先點「+ → Canvas」再貼上圖片與 Prompt');
+      if (dom.geminiLaunchHud) dom.geminiLaunchHud.classList.remove('is-hidden');
+      showToast('🚀 已複製 Prompt 並開啟 Gemini！請依右下角 3 步浮卡開啟 Canvas 再貼上');
     } else {
       showToast(`已複製 Prompt 並開啟 ${aiName}！記得附上圖片再貼上送出`);
     }
@@ -4133,12 +4818,13 @@
       dom.printMistakesBtn.addEventListener('click', printMistakeReviewSheet);
     }
 
-    // Unified Math Concept Center (國中 36 單元 ＋ 國小 72 單元先修 ＋ 24 對易混詞) Drawer & postMessage Bridge
+    // Unified Math Concept Center (國中 36 ＋ 高中 24 ＋ 國小 72 ＋ 24 對易混詞) Drawer & postMessage Bridge
+    const defaultMathTab = () => (state.promptConfig.grade === 'highschool' ? 'hs' : 'jh');
     if (dom.openMathWordsBtn) {
-      dom.openMathWordsBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
+      dom.openMathWordsBtn.addEventListener('click', () => openMathWordsDrawer({ tab: defaultMathTab() }));
     }
     if (dom.openMathWordsInlineBtn) {
-      dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
+      dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer({ tab: defaultMathTab() }));
     }
     if (dom.openMathTwinsInlineBtn) {
       dom.openMathTwinsInlineBtn.addEventListener('click', () => {
@@ -4148,7 +4834,78 @@
       });
     }
     if (dom.openMathWordsSmartMoreBtn) {
-      dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
+      dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer({ tab: defaultMathTab() }));
+    }
+
+    // Phase 1 & 2 Controls: Sample Band Tabs, Red Ink Removal, Dual Crop, HS Math Engine, Exam Countdown, Mobile Quick Bar
+    if (dom.sampleBandTabs) {
+      dom.sampleBandTabs.querySelectorAll('.sample-band-tab').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => switchSampleBand(tabBtn.dataset.sampleBand || 'jh'));
+      });
+    }
+    if (dom.toolRemoveRedInk) {
+      dom.toolRemoveRedInk.addEventListener('click', removeRedInkFromBase);
+    }
+    if (dom.dualCropLockBtn) {
+      dom.dualCropLockBtn.addEventListener('click', lockDualCropBox1);
+    }
+    if (dom.cancelCropBtn) {
+      dom.cancelCropBtn.addEventListener('click', resetDualCropUI);
+    }
+    if (dom.hsTrackGroup) {
+      dom.hsTrackGroup.querySelectorAll('.hs-track-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.promptConfig.hsTrack = btn.dataset.hsTrack || 'mathA';
+          syncPromptControlsToState();
+          savePreferences();
+        });
+      });
+    }
+    if (dom.toggleHsMultiSelect) {
+      dom.toggleHsMultiSelect.addEventListener('change', () => {
+        state.promptConfig.hsMultiSelect = dom.toggleHsMultiSelect.checked;
+        state.userEditedPrompt = false;
+        updatePromptOutput();
+        savePreferences();
+      });
+    }
+    if (dom.toggleHsDomainCheck) {
+      dom.toggleHsDomainCheck.addEventListener('change', () => {
+        state.promptConfig.hsDomainCheck = dom.toggleHsDomainCheck.checked;
+        state.userEditedPrompt = false;
+        updatePromptOutput();
+        savePreferences();
+      });
+    }
+    if (dom.toggleHs3dLatex) {
+      dom.toggleHs3dLatex.addEventListener('change', () => {
+        state.promptConfig.hs3dLatex = dom.toggleHs3dLatex.checked;
+        state.userEditedPrompt = false;
+        updatePromptOutput();
+        savePreferences();
+      });
+    }
+    if (dom.saveExamDateBtn) {
+      dom.saveExamDateBtn.addEventListener('click', saveExamCountdown);
+    }
+    if (dom.mobileQuickCameraBtn) {
+      dom.mobileQuickCameraBtn.addEventListener('click', () => {
+        document.body.dataset.mobileTab = 'photo';
+        if (dom.mobileStepTabs) {
+          dom.mobileStepTabs.querySelectorAll('.mobile-step-tab').forEach((b) => {
+            const on = b.dataset.mobileStep === 'photo';
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+        }
+        if (dom.imagePanel) dom.imagePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (dom.openCameraBtn) dom.openCameraBtn.click();
+      });
+    }
+    if (dom.mobileQuickGeminiBtn) {
+      dom.mobileQuickGeminiBtn.addEventListener('click', () => {
+        if (dom.launchGeminiBtn) dom.launchGeminiBtn.click();
+      });
     }
     if (dom.mathWordsModeTabs) {
       dom.mathWordsModeTabs.querySelectorAll('.mw-mode-tab').forEach((btn) => {
@@ -4194,7 +4951,17 @@
     window.addEventListener('message', (ev) => {
       const msg = ev && ev.data;
       if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'JH_MATH_WORDS_READY') {
+      if (msg.type === 'HS_MATH_WORDS_READY') {
+        state.hsMathWordsFrameReady = true;
+        if (state.hsMathWordsPendingSync && dom.hsMathWordsFrame && dom.hsMathWordsFrame.contentWindow) {
+          try {
+            dom.hsMathWordsFrame.contentWindow.postMessage(state.hsMathWordsPendingSync, '*');
+          } catch (_) {}
+          state.hsMathWordsPendingSync = null;
+        }
+      } else if (msg.type === 'HS_MATH_WORDS_UNIT_CHANGED') {
+        renderMathWordsLadder(Number.isInteger(msg.unitId) ? msg.unitId : -1);
+      } else if (msg.type === 'JH_MATH_WORDS_READY') {
         state.jhMathWordsFrameReady = true;
         if (state.jhMathWordsPendingSync && dom.jhMathWordsFrame && dom.jhMathWordsFrame.contentWindow) {
           try {
@@ -4216,8 +4983,136 @@
         renderMathWordsLadder(Number.isInteger(msg.unitId) ? msg.unitId : -1);
       } else if (msg.type === 'MATH_WORDS_SEND_TO_TUTOR' && msg.payload) {
         applyMathWordFromIframe(msg.payload);
+      } else if (msg.type === 'JH_MATH_WORDS_OPEN_UNIT' && Number.isInteger(msg.unitId)) {
+        openMathWordsDrawer({ unitId: msg.unitId });
+      } else if (msg.type === 'JH_MATH_WORDS_OPEN_TWINS') {
+        switchMathWordsTab('twins', {
+          band: msg.band || 'jh',
+          highlightTwinId: msg.twinId || '',
+        });
       }
     });
+
+    if (dom.themeCycleBtn && dom.themeSwitcher) {
+      dom.themeCycleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const hidden = dom.themeSwitcher.classList.toggle('is-hidden');
+        dom.themeCycleBtn.setAttribute('aria-expanded', String(!hidden));
+      });
+      document.addEventListener('click', (e) => {
+        if (dom.themeDropdownWrap && !dom.themeDropdownWrap.contains(e.target)) {
+          dom.themeSwitcher.classList.add('is-hidden');
+          dom.themeCycleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    if (dom.toolAuxLine) {
+      dom.toolAuxLine.addEventListener('click', () => {
+        setActiveTool(state.activeTool === 'auxline' ? null : 'auxline');
+      });
+    }
+    if (dom.canvasZoomBar) {
+      dom.canvasZoomBar.querySelectorAll('.canvas-zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyCanvasZoom(btn.dataset.zoom));
+      });
+    }
+    if (dom.togglePromptPreviewBtn && dom.promptOutputCard) {
+      dom.togglePromptPreviewBtn.addEventListener('click', () => {
+        const hidden = dom.promptOutputCard.classList.toggle('is-hidden');
+        dom.togglePromptPreviewBtn.setAttribute('aria-expanded', String(!hidden));
+        setUiText(dom.togglePromptPreviewBtn, hidden ? '👀 檢視／微調 Prompt' : '▲ 收合 Prompt');
+      });
+    }
+    if (dom.jhSituationGrid) {
+      dom.jhSituationGrid.querySelectorAll('.jh-sit-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sit = btn.dataset.situation || 'fresh';
+          state.activeSituation = sit;
+          dom.jhSituationGrid.querySelectorAll('.jh-sit-card').forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('is-selected', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          if (sit === 'fresh') {
+            state.promptConfig.guidance = 'strict';
+            state.promptConfig.animMode = 'steplock';
+            state.situationNote = '';
+          } else if (sit === 'auxline') {
+            state.promptConfig.guidance = 'scaffold';
+            state.situationNote = '請優先在 Canvas 第 1 關用動態輔助線或代數線段天平圖，幫我拆解題目已知條件與列式方向！';
+          } else if (sit === 'diagnose') {
+            state.promptConfig.guidance = 'diagnose';
+            state.situationNote = '';
+          } else if (sit === 'cap_trap') {
+            state.promptConfig.guidance = 'strict';
+            if (!state.promptConfig.knowledgeItems.includes('trap')) {
+              state.promptConfig.knowledgeItems.push('trap');
+            }
+            state.situationNote = '請特別標註台灣國中會考常考的粗心陷阱（正負號、單位、邊長與面積比、範圍條件），並引導我寫出完整推論依據！';
+          }
+          syncPromptControlsToState();
+          savePreferences();
+        });
+      });
+    }
+    if (dom.mathSymbolBar && dom.confusedPartInput) {
+      dom.mathSymbolBar.querySelectorAll('.math-sym-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sym = btn.dataset.sym || '';
+          const el = dom.confusedPartInput;
+          const start = el.selectionStart ?? el.value.length;
+          const end = el.selectionEnd ?? el.value.length;
+          el.value = el.value.slice(0, start) + sym + el.value.slice(end);
+          el.focus();
+          const pos = start + sym.length;
+          try { el.setSelectionRange(pos, pos); } catch (_) {}
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      });
+    }
+    const hideGeminiHud = () => { if (dom.geminiLaunchHud) dom.geminiLaunchHud.classList.add('is-hidden'); };
+    if (dom.closeGeminiHudBtn) dom.closeGeminiHudBtn.addEventListener('click', hideGeminiHud);
+    if (dom.hudDoneBtn) dom.hudDoneBtn.addEventListener('click', hideGeminiHud);
+    if (dom.hudCopyImgBtn) dom.hudCopyImgBtn.addEventListener('click', copyEditedImageToClipboard);
+    if (dom.hudDownloadImgBtn) dom.hudDownloadImgBtn.addEventListener('click', downloadEditedImage);
+
+    if (dom.dashDuePill) {
+      dom.dashDuePill.addEventListener('click', () => {
+        state.nbFilter = state.mistakes.some(isMistakeDue) ? 'due' : 'all';
+        if (dom.notebookFilters) {
+          dom.notebookFilters.querySelectorAll('.nb-filter-btn').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.nbFilter === state.nbFilter);
+          });
+        }
+        openNotebook();
+      });
+    }
+    if (dom.dashMissionPill) {
+      dom.dashMissionPill.addEventListener('click', () => openMathWordsDrawer({ tab: 'jh' }));
+    }
+    if (dom.dashCountdownPill) {
+      dom.dashCountdownPill.addEventListener('click', openNotebook);
+    }
+
+    // Phase C: Mobile 3-Step Wizard Tabs
+    const setMobileStep = (step) => {
+      const valid = ['photo', 'setup', 'launch'].includes(step) ? step : 'photo';
+      document.body.dataset.mobileTab = valid;
+      if (dom.mobileStepTabs) {
+        dom.mobileStepTabs.querySelectorAll('.mobile-step-tab').forEach((b) => {
+          const on = b.dataset.mobileStep === valid;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+      }
+    };
+    setMobileStep('photo');
+    if (dom.mobileStepTabs) {
+      dom.mobileStepTabs.querySelectorAll('.mobile-step-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setMobileStep(btn.dataset.mobileStep));
+      });
+    }
 
     if (dom.themeSwitcher) {
       dom.themeSwitcher.querySelectorAll('.theme-btn').forEach((btn) => {
@@ -4250,4 +5145,6 @@
   applySimpleMode(state.simpleMode, false);
   applyAutoVoiceCues(state.autoVoiceCues, false);
   loadMistakes();
+  loadExamCountdown();
+  updateStudyDashboard();
 })();

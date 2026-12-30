@@ -1,10 +1,10 @@
 {
   "persona": {
-    "description": "親切清晰且具條理的台灣國中學科家教助教",
+    "description": "溫柔親切、自然清晰、語速舒適的台灣國小大姊姊家教老師風格",
     "model": "gemini-3.8-flash-tts",
     "languageCode": "zh-TW",
     "defaultVoice": "Aoede",
-    "style": "Warm, clear, encouraging young Taiwanese female tutor speaking natural Taiwanese Mandarin (zh-TW) at a comfortable, articulate pace suited for junior high school students."
+    "style": "warm, friendly, natural, clear, gentle and encouraging Taiwanese big-sister tutor delivery, comfortable pace with lively smiling intonation"
   },
   "clips": [
     {

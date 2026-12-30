@@ -43,13 +43,17 @@
         <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習進度">
           📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge">0</span>
         </button>
-        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修，共 108 單元互動圖解詞典">
+        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟國小 72 ＋ 國中 36 ＋ 高中 24，共 132 單元離線數學互動動畫中心">
           📘 數學概念圖解
         </button>
-        <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
-          <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="清爽學院藍白筆記配色">📘 學院</button>
-          <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼青瓷配色">🌿 護眼</button>
-          <button type="button" class="theme-btn" data-theme-val="contrast" aria-pressed="false" title="高對比清晰模式（投影／色覺友善）">👁️ 高對比</button>
+        <div class="theme-dropdown-wrap" id="themeDropdownWrap">
+          <button type="button" id="themeCycleBtn" class="btn btn-sm btn-secondary" aria-haspopup="true" aria-expanded="false" title="切換護眼色彩模式（學院／護眼／深夜／高對比）">📘 學院 ▾</button>
+          <div class="theme-dropdown-menu is-hidden" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
+            <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="清爽學院藍白筆記配色">📘 學院藍白</button>
+            <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼青瓷配色">🌿 護眼青瓷</button>
+            <button type="button" class="theme-btn" data-theme-val="dark" aria-pressed="false" title="深夜學霸低藍光深色護眼模式（晚自習不刺眼）">🌙 深夜深色</button>
+            <button type="button" class="theme-btn" data-theme-val="contrast" aria-pressed="false" title="高對比清晰模式（投影／色覺友善）">👁️ 高對比</button>
+          </div>
         </div>
         <button type="button" id="openManualBtn" class="btn btn-sm manual-trigger-btn" aria-haspopup="dialog">
           📖 手冊
@@ -116,6 +120,11 @@
           <button type="button" id="autoVoiceCueBtn" class="speak-pill-btn is-cue-on" aria-pressed="true" title="完成裁切、收藏錯題、獲得學習星星時自動播放語音鼓勵">🔔 語音鼓勵：開</button>
         </div>
       </div>
+      <div class="study-dash-pills" aria-label="國中個人學習儀表板">
+        <button type="button" id="dashDuePill" class="study-dash-pill" title="開啟錯題本檢視今日待複習題目">📅 待複習 0 題</button>
+        <button type="button" id="dashMissionPill" class="study-dash-pill" title="開啟國中 36 單元實作破關實驗室">🎯 破關 0/36</button>
+        <button type="button" id="dashCountdownPill" class="study-dash-pill is-accent is-hidden" title="點擊調整段考／會考倒數日期">⏳ 倒數</button>
+      </div>
       <div class="color-legend" aria-label="色彩功能對照">
         <span class="legend-item"><span class="legend-swatch swatch-s1"></span>上傳</span>
         <span class="legend-item"><span class="legend-swatch swatch-s2"></span>修圖下載</span>
@@ -123,6 +132,13 @@
         <span class="legend-item"><span class="legend-swatch swatch-mark"></span>紅筆／還原</span>
       </div>
     </div>
+
+    <!-- Phase C: Mobile 3-Step Wizard Tabs (shows Photo/Upload on very first screen!) -->
+    <nav id="mobileStepTabs" class="mobile-step-tabs" role="tablist" aria-label="手機三步驟操作分頁">
+      <button type="button" class="mobile-step-tab is-active" data-mobile-step="photo" aria-selected="true">1. 📸 拍題修圖</button>
+      <button type="button" class="mobile-step-tab" data-mobile-step="setup" aria-selected="false">2. ⚙️ 選需求</button>
+      <button type="button" class="mobile-step-tab" data-mobile-step="launch" aria-selected="false">3. 🚀 前往 Gemini</button>
+    </nav>
 
     <div class="workspace-grid">
       <!-- LEFT PANEL: Step 1 & 2 Subject Field + Image Upload + Interactive Editor -->
@@ -148,7 +164,7 @@
               <span class="subject-bar-hint">預設由 Gemini／ChatGPT 看圖自動判斷</span>
             </div>
             <div class="subject-bar-controls">
-              <select id="subjectSelect" class="select-input">
+              <select id="subjectSelect" class="select-input sr-only" aria-hidden="true" tabindex="-1">
                 <option value="auto">✨ 全科（高三含以下）・由 AI 看圖自動判斷科目與題型（推薦）</option>
                 <option value="math">數學（國中代數、函數、幾何證明、機率統計，及國小至高中數學）</option>
                 <option value="chinese">國文（文言文／白話文閱讀、修辭成語、字音字形、會考寫作）</option>
@@ -227,14 +243,26 @@
             </div>
 
             <div class="sample-strip">
-              <p class="sample-label">手邊沒有考卷？點一題國中各科範例立刻試玩：</p>
-              <div class="sample-buttons">
+              <div class="sample-head-row">
+                <p class="sample-label" style="margin:0;">手邊沒有考卷？點一題範例立刻試玩：</p>
+                <div class="sample-band-tabs" id="sampleBandTabs" role="tablist" aria-label="切換國中或高中範例題庫">
+                  <button type="button" class="sample-band-tab is-active" data-sample-band="jh" aria-selected="true">國中全科（6 題）</button>
+                  <button type="button" class="sample-band-tab" data-sample-band="hs" aria-selected="false">高中數學（4 題）</button>
+                </div>
+              </div>
+              <div class="sample-buttons" id="sampleButtonsJh">
                 <button type="button" class="sample-chip" data-sample="math_algebra">國一數學：二元一次聯立應用</button>
                 <button type="button" class="sample-chip" data-sample="math_geo">國三數學：相似形與畢氏定理</button>
                 <button type="button" class="sample-chip" data-sample="science_physics">國二理化：歐姆定律串並聯</button>
                 <button type="button" class="sample-chip" data-sample="science_bio">國一生物：孟德爾遺傳方格</button>
                 <button type="button" class="sample-chip" data-sample="chinese">國二國文：文言文與修辭</button>
                 <button type="button" class="sample-chip" data-sample="english">國三英文：時態與關代句型</button>
+              </div>
+              <div class="sample-buttons is-hidden" id="sampleButtonsHs">
+                <button type="button" class="sample-chip" data-sample="hs_log">高一數學：指對數不等式與定義域</button>
+                <button type="button" class="sample-chip" data-sample="hs_trig">高二數A：三角疊合與極值（多選）</button>
+                <button type="button" class="sample-chip" data-sample="hs_vec3d">高二數A：空間向量點到平面距離</button>
+                <button type="button" class="sample-chip" data-sample="hs_prob">高二數A/B：條件機率與貝氏定理</button>
               </div>
             </div>
           </div>
@@ -252,9 +280,15 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                   紅筆圈題
                 </button>
+                <button type="button" id="toolAuxLine" class="tool-btn tool-btn-aux" title="幾何專用直尺筆：拖曳拉出筆直藍色虛線輔助線（如高、中垂線、平行線）">
+                  📐 輔助線
+                </button>
                 <button type="button" id="toolMask" class="tool-btn tool-btn-mask" title="用白筆遮住已經寫好的答案或姓名">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8l9.8-9.8c.8-.8 2-.8 2.8 0l5.6 5.6c.8.8.8 2 0 2.8L13 20"/></svg>
                   白筆遮答案
+                </button>
+                <button type="button" id="toolRemoveRedInk" class="tool-btn tool-btn-redink" title="一鍵自動濾除考卷上的紅筆批改與訂正痕跡（還原成白紙）">
+                  ✨ 去紅筆字跡
                 </button>
                 <button type="button" id="toolRotateLeft" class="tool-btn" title="向左轉 90 度">
                   ↺ 左轉
@@ -265,6 +299,11 @@
               </div>
 
               <div class="tool-group">
+                <div class="canvas-zoom-bar" id="canvasZoomBar" role="group" aria-label="畫布放大檢視">
+                  <button type="button" class="canvas-zoom-btn is-active" data-zoom="1" title="原始比例">1×</button>
+                  <button type="button" class="canvas-zoom-btn" data-zoom="1.5" title="放大 1.5 倍看清幾何角度">1.5×</button>
+                  <button type="button" class="canvas-zoom-btn" data-zoom="2" title="放大 2 倍檢視小字">2×</button>
+                </div>
                 <button type="button" id="undoBtn" class="tool-btn" disabled title="復原上一步">復原</button>
                 <button type="button" id="resetImageBtn" class="btn btn-danger-soft btn-sm" title="還原為最初上傳的圖片">還原原圖</button>
               </div>
@@ -279,10 +318,12 @@
                   <circle cx="8" cy="9" r="2.2" fill="var(--step-2)" />
                   <circle cx="28" cy="27" r="2.2" fill="var(--step-2)" />
                 </svg>
-                <span class="subbar-tip">拖曳橘色圓點調整裁切範圍，只留下要問的那一題</span>
+                <span id="cropSubbarTip" class="subbar-tip">拖曳橘色圓點調整裁切範圍，只留下要問的那一題</span>
+                <span id="dualCropBadge" class="dual-crop-badge is-hidden">🧩 已鎖定第 1 框（題幹）→ 請框第 2 框（附圖）後按合併</span>
               </div>
               <div class="subbar-controls">
                 <button type="button" class="mini-voice-btn" data-voice-clip="tool_crop" data-voice-label="🔊 怎麼用" title="聽大姊姊教你怎麼裁切題目">🔊 怎麼用</button>
+                <button type="button" id="dualCropLockBtn" class="btn btn-secondary btn-sm" title="若題文與圖形分開，可先鎖定第 1 框再框第 2 框自動上下拼接！">🧩 雙框拼圖（鎖定第 1 框）</button>
                 <button type="button" id="applyCropBtn" class="btn btn-amber btn-sm">確認裁切</button>
                 <button type="button" id="cancelCropBtn" class="btn btn-secondary btn-sm">取消</button>
               </div>
@@ -422,33 +463,11 @@
         </div>
 
         <div class="panel-body">
-          <!-- Target AI Selector -->
-          <div class="form-section">
+          <!-- Grade Level Selector (Promoted to #1 for instant Junior High / High School focus) -->
+          <div class="form-section mobile-setup-only">
             <div class="form-label">
-              <span>1. 你要問哪一個 AI 老師？</span>
-              <span class="form-label-hint">自動最佳化圖形與動畫指令</span>
-            </div>
-            <div class="choice-grid" id="aiTargetGroup" role="radiogroup" aria-label="目標 AI 平台">
-              <button type="button" class="choice-pill is-selected" data-group="aiTarget" data-value="gemini" aria-pressed="true">
-                <span class="choice-pill-title">Gemini</span>
-                <span class="choice-pill-sub">要求開啟互動 HTML/SVG 動畫網頁</span>
-              </button>
-              <button type="button" class="choice-pill" data-group="aiTarget" data-value="chatgpt" aria-pressed="false">
-                <span class="choice-pill-title">ChatGPT</span>
-                <span class="choice-pill-sub">要求 Canvas 互動動畫與視覺圖解</span>
-              </button>
-              <button type="button" class="choice-pill" data-group="aiTarget" data-value="both" aria-pressed="false">
-                <span class="choice-pill-title">兩者通用</span>
-                <span class="choice-pill-sub">同時相容 ChatGPT 與 Gemini</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Grade Level Selector (Junior High 7-9 + Preserved All-Grades <= Grade 12) -->
-          <div class="form-section">
-            <div class="form-label">
-              <span>2. 學生年級</span>
-              <span class="form-label-hint">調整講解深度、108 課綱對應與視覺難度</span>
+              <span>1. 選擇學生年級</span>
+              <span class="form-label-hint">自動對應 108 課綱用語與圖解深度</span>
             </div>
             <div class="choice-grid cols-2" id="gradeGroup" role="radiogroup" aria-label="學生年級">
               <button type="button" class="choice-pill" data-group="grade" data-value="g7" aria-pressed="false">
@@ -470,18 +489,142 @@
             </div>
           </div>
 
-          <!-- Simple Focus Mode Banner (Collapses advanced settings for quick photo-to-AI workflow) -->
-          <div id="simpleModeBar" class="simple-mode-bar">
-            <div class="simple-mode-info">
-              <span id="simpleModeTitle" class="simple-mode-title">🎯 極簡專注模式</span>
-              <span id="simpleModeDesc" class="simple-mode-desc">收合進階設定，只留核心拍照與一鍵前往 Gemini 按鈕</span>
+          <!-- Phase B: 4 Junior High Math / Study Situation Quick Cards -->
+          <div class="form-section mobile-setup-only">
+            <div class="form-label">
+              <span>2. 這次遇到哪種卡關情境？（一鍵套用最佳引導）</span>
+              <span class="form-label-hint">免背術語，點一下自動設好</span>
             </div>
-            <button type="button" id="toggleSimpleModeBtn" class="btn btn-secondary btn-sm simple-mode-btn" aria-expanded="true">
-              🎯 切換極簡模式
+            <div class="jh-situation-grid" id="jhSituationGrid" role="radiogroup" aria-label="國中卡關情境快選">
+              <button type="button" class="jh-sit-card is-selected" data-situation="fresh" aria-pressed="true">
+                <strong>🆕 完全沒頭緒</strong>
+                <span>嚴格防暴雷・從第 1 關看圖找線索一步步帶</span>
+              </button>
+              <button type="button" class="jh-sit-card" data-situation="auxline" aria-pressed="false">
+                <strong>📐 不會畫輔助線／列式</strong>
+                <span>優先用幾何輔助線或代數天平圖拆解條件</span>
+              </button>
+              <button type="button" class="jh-sit-card" data-situation="diagnose" aria-pressed="false">
+                <strong>🩺 我寫到一半幫我找錯</strong>
+                <span>保留你的手寫算式，只紅框指出第一步錯在哪</span>
+              </button>
+              <button type="button" class="jh-sit-card" data-situation="cap_trap" aria-pressed="false">
+                <strong>🏆 會考非選／防陷阱檢核</strong>
+                <span>必檢常見粗心陷阱，要求列出完整推理步驟</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- High School Math Dedicated Engine Panel (auto-visible when grade=highschool & subject=auto|math) -->
+          <div id="hsMathPanel" class="hs-math-panel is-hidden mobile-setup-only" role="region" aria-label="高中數學 108 課綱專屬強化引擎">
+            <div class="hs-math-panel-head">
+              <span class="hs-math-panel-title">🏛️ 高中數學專屬強化引擎（數 A／數 B／選修數甲）</span>
+              <span class="hs-math-panel-badge">108 課綱學測・分科最佳化</span>
+            </div>
+            <div class="hs-track-grid" id="hsTrackGroup" role="radiogroup" aria-label="高中數學課綱軌道">
+              <button type="button" class="hs-track-pill is-selected" data-hs-track="mathA" aria-pressed="true">
+                📐 學測數 A（理工深度推導）
+                <small>空間向量、三角疊合、圓錐曲線與嚴謹代數推導</small>
+              </button>
+              <button type="button" class="hs-track-pill" data-hs-track="mathB" aria-pressed="false">
+                🌐 學測數 B（生活圖表視覺）
+                <small>週期現象、透視經緯度、單點透視與數據直覺</small>
+              </button>
+              <button type="button" class="hs-track-pill" data-hs-track="mathJia" aria-pressed="false">
+                ∫ 分科選修數甲（微積分・複數）
+                <small>極限導數切線、黎曼和積分、複數平面與矩陣變換</small>
+              </button>
+              <button type="button" class="hs-track-pill" data-hs-track="g10" aria-pressed="false">
+                📘 高一共同必修（紮穩根基）
+                <small>實數絕對值、多項式、指對數、直線圓與排列機率</small>
+              </button>
+            </div>
+            <div class="hs-math-toggles">
+              <label class="toggle-row">
+                <span class="toggle-text">
+                  <strong>✅ 學測多選題：5 選項逐一攻防＋動態反例</strong>
+                  <span>Canvas 改為 (1)~(5) 五個獨立關卡，錯誤選項強制畫出具體圖形反例</span>
+                </span>
+                <span class="switch">
+                  <input type="checkbox" id="toggleHsMultiSelect" />
+                  <span class="switch-slider"></span>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">
+                  <strong>🚧 第 1 關強制「定義域與分類討論掃雷」</strong>
+                  <span>先檢核真數&gt;0、底數≠1、分母≠0、a=0 討論等高頻失分前提再推導</span>
+                </span>
+                <span class="switch">
+                  <input type="checkbox" id="toggleHsDomainCheck" checked />
+                  <span class="switch-slider"></span>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <span class="toggle-text">
+                  <strong>🧊 偽 3D 空間拖曳旋轉＋參數滑桿＋教科書分式排版</strong>
+                  <span>立體向量題支援滑鼠轉視角，零 CDN 排出橫線分數與標準數學符號</span>
+                </span>
+                <span class="switch">
+                  <input type="checkbox" id="toggleHs3dLatex" checked />
+                  <span class="switch-slider"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Primary Action CTA Promoted ABOVE THE FOLD (Desktop First Screen!) -->
+          <div class="prompt-cta-bar mobile-launch-only" style="margin:6px 0 12px;">
+            <button type="button" id="launchGeminiBtn" class="btn btn-cobalt btn-lg btn-default-cta" aria-label="複製並前往 Gemini（內定選項）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              複製並前往 Gemini ↗
+              <span class="default-cta-badge">內定</span>
+            </button>
+
+            <div class="ai-launch-row">
+              <button type="button" id="copyPromptBtn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                僅複製 Prompt
+              </button>
+              <button type="button" id="launchChatgptBtn" class="btn btn-secondary">
+                複製並前往 ChatGPT ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple Focus / Collapsible Advanced Settings Banner -->
+          <div id="simpleModeBar" class="simple-mode-bar mobile-setup-only">
+            <div class="simple-mode-info">
+              <span id="simpleModeTitle" class="simple-mode-title">⚙️ 進階設定（已套用防暴雷＋Canvas 最佳預設）</span>
+              <span id="simpleModeDesc" class="simple-mode-desc">可展開調整 AI 平台、題型、知識急救站與微調開關</span>
+            </div>
+            <button type="button" id="toggleSimpleModeBtn" class="btn btn-secondary btn-sm simple-mode-btn" aria-expanded="false">
+              ⚙️ 展開進階設定
             </button>
           </div>
 
-          <div id="advancedSettingsGroup" class="advanced-settings-group">
+          <div id="advancedSettingsGroup" class="advanced-settings-group is-collapsed mobile-setup-only">
+          <!-- Target AI Selector (inside collapsible advanced panel; Gemini is default) -->
+          <div class="form-section">
+            <div class="form-label">
+              <span>目標 AI 平台（內定 Gemini）</span>
+              <span class="form-label-hint">自動最佳化圖形與動畫指令</span>
+            </div>
+            <div class="choice-grid" id="aiTargetGroup" role="radiogroup" aria-label="目標 AI 平台">
+              <button type="button" class="choice-pill is-selected" data-group="aiTarget" data-value="gemini" aria-pressed="true">
+                <span class="choice-pill-title">Gemini</span>
+                <span class="choice-pill-sub">要求開啟互動 HTML/SVG 動畫網頁</span>
+              </button>
+              <button type="button" class="choice-pill" data-group="aiTarget" data-value="chatgpt" aria-pressed="false">
+                <span class="choice-pill-title">ChatGPT</span>
+                <span class="choice-pill-sub">要求 Canvas 互動動畫與視覺圖解</span>
+              </button>
+              <button type="button" class="choice-pill" data-group="aiTarget" data-value="both" aria-pressed="false">
+                <span class="choice-pill-title">兩者通用</span>
+                <span class="choice-pill-sub">同時相容 ChatGPT 與 Gemini</span>
+              </button>
+            </div>
+          </div>
           <!-- Question Detection Mode & Guidance Strictness (Bopomofo-ready pill chips + synced selects) -->
           <div class="form-section">
             <div class="form-label">
@@ -502,8 +645,9 @@
             <select id="guidanceSelect" class="select-input sr-only" aria-hidden="true" tabindex="-1">
               <option value="strict">嚴格防暴雷（每次只走一小步）</option>
               <option value="scaffold">溫和鷹架（先畫圖＋填空提示）</option>
+              <option value="diagnose">幫我找錯（手寫算式診斷）</option>
             </select>
-            <div id="guidanceChips" class="choice-grid cols-2" role="radiogroup" aria-label="引導嚴格度">
+            <div id="guidanceChips" class="choice-grid cols-3" role="radiogroup" aria-label="引導嚴格度">
               <button type="button" class="choice-pill is-selected" data-guidance="strict" aria-pressed="true">
                 <span class="choice-pill-title">🛡️ 嚴格防暴雷</span>
                 <span class="choice-pill-sub">每次只走一小步，絕不提前給答案</span>
@@ -511,6 +655,10 @@
               <button type="button" class="choice-pill" data-guidance="scaffold" aria-pressed="false">
                 <span class="choice-pill-title">🪜 溫和鷹架</span>
                 <span class="choice-pill-sub">先畫圖整理線索＋提供填空提示</span>
+              </button>
+              <button type="button" class="choice-pill" data-guidance="diagnose" aria-pressed="false">
+                <span class="choice-pill-title">🩺 幫我找錯</span>
+                <span class="choice-pill-sub">拍你的手寫算式，只抓第一步錯在哪、不暴雷正解</span>
               </button>
             </div>
           </div>
@@ -595,13 +743,13 @@
             <div class="knowledge-box">
               <div class="math-words-inline-bar">
                 <div class="math-words-inline-left">
-                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接互動玩懂國中 7–9 年級 36 單元 ＋ 國小 1–6 年級 72 單元先修動畫">
-                    📘 打開「數學概念圖解」（國中 36＋先修 72＝108 單元）
+                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接互動玩懂國小 72 ＋ 國中 36 ＋ 高中 24 ＝ 132 單元離線數學動畫">
+                    📘 打開「數學概念圖解」（國中小＋高中共 132 單元）
                   </button>
                   <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排看懂國中必考 12 對＋國小先修 12 對易混詞（如 (-3)² vs -3²、全等 vs 相似、外心/內心/重心）">
                     ⚡ 24 對易混詞比一比
                   </button>
-                  <span class="math-words-inline-desc">卡在畢氏定理、圓周角、因式分解、三心或忘記國小先修定義？先玩離線互動圖解，查完一鍵帶回問 Gemini！</span>
+                  <span class="math-words-inline-desc">卡在畢氏定理、圓周角、三心、單位圓、矩陣變換或微積分？先玩離線 60fps 互動動畫與破關任務，查完一鍵帶回問 Gemini！</span>
                 </div>
                 <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽語音介紹怎麼用數學概念圖解詞典">🔊 詞典怎麼用</button>
               </div>
@@ -630,7 +778,7 @@
           </div>
 
           <!-- Student Confusion & Curiosity Expression Fields -->
-          <div class="form-section">
+          <div class="form-section mobile-setup-only">
             <div class="form-label">
               <span>7. 💬 哪裡不懂？最想知道什麼？（選填）</span>
               <div class="form-label-actions">
@@ -653,7 +801,24 @@
                   <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
                   <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
                 </div>
-                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂「相似形輔助線」、「串並聯分壓分流」、「文言文倒裝」或「現在完成式」；貼上數學題也可自動標記先修詞語！"></textarea>
+                <div class="math-symbol-bar" id="mathSymbolBar" aria-label="國中數學符號快按列">
+                  <span class="math-sym-label">⌨️ 數學符號：</span>
+                  <button type="button" class="math-sym-btn" data-sym="²">x²</button>
+                  <button type="button" class="math-sym-btn" data-sym="√">√</button>
+                  <button type="button" class="math-sym-btn" data-sym="±">±</button>
+                  <button type="button" class="math-sym-btn" data-sym="∠">∠</button>
+                  <button type="button" class="math-sym-btn" data-sym="△">△</button>
+                  <button type="button" class="math-sym-btn" data-sym="∥">∥</button>
+                  <button type="button" class="math-sym-btn" data-sym="⊥">⊥</button>
+                  <button type="button" class="math-sym-btn" data-sym="≅">≅</button>
+                  <button type="button" class="math-sym-btn" data-sym="∼">∼</button>
+                  <button type="button" class="math-sym-btn" data-sym="≤">≤</button>
+                  <button type="button" class="math-sym-btn" data-sym="≥">≥</button>
+                  <button type="button" class="math-sym-btn" data-sym="π">π</button>
+                  <button type="button" class="math-sym-btn" data-sym="°">°</button>
+                  <button type="button" class="math-sym-btn" data-sym="(a/b)">a/b</button>
+                </div>
+                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂「相似形輔助線」、「串並聯分壓分流」、「文言文倒裝」或「現在完成式」；點上方符號鍵快速輸入數學式！"></textarea>
                 <div class="quick-tags" aria-label="快速填入不懂的地方">
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目條件之間的關係，不知道如何列式或畫圖。">+ 不知如何列式／畫圖</button>
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我不確定這題應該套用哪一個公式、定理或文法規則。">+ 不知用哪個公式／規則</button>
@@ -701,8 +866,12 @@
             </div>
           </div>
 
-          <!-- Generated Prompt Output -->
-          <div class="prompt-output-card">
+          <!-- Collapsible Prompt Preview Drawer (keeps UI clean; 1-click expandable) -->
+          <div class="prompt-collapse-bar mobile-launch-only">
+            <span id="promptSummaryBadge">✨ 已自動組裝專屬防暴雷 Canvas 提問指令（<strong id="promptCharCount">0 字</strong>）</span>
+            <button type="button" id="togglePromptPreviewBtn" class="btn btn-secondary btn-sm" aria-expanded="false">👀 檢視／微調 Prompt</button>
+          </div>
+          <div id="promptOutputCard" class="prompt-output-card is-hidden mobile-launch-only">
             <div class="prompt-output-head">
               <strong>專屬提問 Prompt</strong>
               <div class="prompt-head-right">
@@ -710,33 +879,13 @@
                   <button type="button" class="density-btn is-active" data-density="compact" aria-pressed="true" title="免費版 Gemini Canvas 首選：強制輸出可預覽 HTML＋靜態 SVG，避免空白或變純文字">⚡ 精簡高命中</button>
                   <button type="button" class="density-btn" data-density="full" aria-pressed="false" title="完整細部規範與各科視覺模板（適合進階／付費模型）">🛡️ 完整旗艦</button>
                 </div>
-                <span id="promptCharCount" class="prompt-char-count">0 字</span>
               </div>
             </div>
             <textarea id="promptPreview" aria-label="產生的 AI 學習 Prompt"></textarea>
           </div>
 
-          <!-- Action Buttons -->
-          <div class="prompt-cta-bar">
-            <button type="button" id="launchGeminiBtn" class="btn btn-cobalt btn-lg btn-default-cta" aria-label="複製並前往 Gemini（內定選項）">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              複製並前往 Gemini ↗
-              <span class="default-cta-badge">內定</span>
-            </button>
-
-            <div class="ai-launch-row">
-              <button type="button" id="copyPromptBtn" class="btn btn-secondary">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                僅複製 Prompt
-              </button>
-              <button type="button" id="launchChatgptBtn" class="btn btn-secondary">
-                複製並前往 ChatGPT ↗
-              </button>
-            </div>
-          </div>
-
           <!-- Mid-Session Rescue Quick-Copy Chips -->
-          <div class="rescue-box" aria-label="解題中途救火快捷句">
+          <div class="rescue-box mobile-launch-only" aria-label="解題中途救火快捷句">
             <div class="rescue-head">
               <span>🛟 Canvas 沒顯示圖形或 AI 講太快？點一下複製救火句直接貼給 AI：</span>
               <button type="button" class="mini-voice-btn" data-voice-clip="help_rescue" data-voice-label="🔊 什麼時候按？" title="聽大姊姊說明什麼時候要按救火按鈕">🔊 什麼時候按？</button>
@@ -746,16 +895,19 @@
               <button type="button" class="rescue-chip" data-rescue="老師講太快了！請先停一下，把剛才那一步拆成更小的一步，用更簡單的圖形或動畫提示我，再問我一個簡單問題就好！">講太快！拆更小步＋畫圖</button>
               <button type="button" class="rescue-chip" data-rescue="先不要給我這題的答案喔！請改用一組更簡單的暖身數字，用圖形動畫示範一次方法，看完我自己回來算原題！">別暴雷！換簡單數字示範</button>
               <button type="button" class="rescue-chip" data-rescue="字太多我看不完～請改用 3 句超簡單白話加上圖示重講一次，最後只問我一個小問題就好！">字太多！3 句白話重說</button>
+              <button type="button" class="rescue-chip is-hs-rescue" data-rescue="這個選項或敘述我不太確定為什麼錯！請幫我舉一個「最簡單的具體數字或幾何圖形反例」，並直接在 Canvas 上用圖形標出它哪裡違反條件！">🔍 幫我找反例打破選項</button>
+              <button type="button" class="rescue-chip is-hs-rescue" data-rescue="這段純代數推導太抽象了！請換個角度，在 Canvas 用「幾何意義（如函數圖形、向量投影、面積或斜率）」重新視覺化解釋這一步！">🧊 改用幾何意義畫圖解釋</button>
+              <button type="button" class="rescue-chip is-hs-rescue" data-rescue="你剛剛的代數化簡跳步太快了！請把這兩行之間省略的「每一步移項、因式分解、換底或三角恆等式依據」拆開補齊，但仍不要提前透漏最後答案！">🧩 補齊代數化簡中間跳步</button>
             </div>
           </div>
 
           <!-- Teacher / Parent Class Preset Link Share -->
-          <button type="button" id="sharePresetBtn" class="btn btn-secondary btn-sm share-preset-btn" title="複製帶有目前年級、科目、主題與設定的專屬連結分享給班級學生">
+          <button type="button" id="sharePresetBtn" class="btn btn-secondary btn-sm share-preset-btn mobile-launch-only" title="複製帶有目前年級、科目、主題與設定的專屬連結分享給班級學生">
             🔗 複製老師／家長班級預設連結（自動帶入目前年級、科目與配色）
           </button>
 
           <!-- 3-Step Kid-Friendly Guide -->
-          <div class="guide-strip">
+          <div class="guide-strip mobile-launch-only">
             <div class="guide-strip-head">
               <h3>使用 3 步驟（免費 Gemini Canvas 必顯示圖形秘訣！）</h3>
               <button type="button" class="mini-voice-btn is-guide-voice" data-voice-clip="guide_gemini_canvas" data-voice-label="🔊 大姊姊帶你貼到 Gemini" title="聽大姊姊一步步念出怎麼貼到 Gemini 並開啟 Canvas">🔊 大姊姊帶你貼到 Gemini</button>
@@ -805,7 +957,7 @@
       <div class="modal-head">
         <h3 id="manualModalTitle">📖 國中全科圖解小幫手 — 操作手冊</h3>
         <div class="modal-head-actions">
-          <button type="button" id="speakManualBtn" class="speak-pill-btn" title="聽 Gemini 大姊姊真人語音朗讀目前分頁說明">🔊 朗讀本頁說明</button>
+          <button type="button" id="speakManualBtn" class="speak-pill-btn" title="語音朗讀目前手冊分頁說明">🔊 朗讀本頁說明</button>
           <button type="button" id="closeManualBtn" class="btn btn-ghost btn-sm" aria-label="關閉操作手冊">✕ 關閉</button>
         </div>
       </div>
@@ -820,13 +972,13 @@
       <div class="manual-body">
         <!-- Tab 1: Quickstart -->
         <div class="manual-pane" data-pane="quick">
-          <h4>只要 3 步驟，讓 AI 用圖形動畫一步步陪你學（適用國小至高三各科）</h4>
-          <p class="manual-lead">本工具絕不直接幫學生抄答案，而是整理題目圖片並產生防暴雷視覺提問 Prompt，讓 Gemini 或 ChatGPT 化身「會畫靜態 SVG 互動動畫、一步步引導思考」的專屬家教老師。</p>
+          <h4>只要 3 步驟，讓 AI 用圖形動畫一步步陪你學（國中 7–9 年級 ＋ 高三含以下全科）</h4>
+          <p class="manual-lead">本工具絕不直接幫學生抄答案，而是整理題目圖片並產生防暴雷視覺提問 Prompt，讓 Gemini 或 ChatGPT 化身「會畫靜態 SVG 互動動畫、一步步引導思考」的專屬家教老師；頂部標題列亦會隨畫面自然捲動，提供最大作答與看圖視野。</p>
 
           <div class="manual-card-grid">
             <div class="manual-card">
-              <strong>步驟 1：選科（支援高三含以下全科）並上傳題目</strong>
-              <p>科目欄位支援國語／國文、數學、英語／英文、自然（物理／化學／生物／地科）、社會與生活／資訊。保持預設「✨ AI 自動判斷」，上傳考卷照片、直接拍照，或按 Ctrl+V 貼上截圖都可以。</p>
+              <strong>步驟 1：選科（國中全科・支援高三含以下）並上傳題目</strong>
+              <p>科目欄位支援國文、數學、英文、自然（生物／理化［物理・化學］／地科）、社會（歷／地／公）與資訊科技。保持預設「✨ AI 自動判斷」，上傳考卷照片、直接拍照、按 Ctrl+V 貼上截圖，或點下方 6 題國中範例立刻試玩。</p>
             </div>
             <div class="manual-card">
               <strong>步驟 2：裁切、標記並下載圖片</strong>
@@ -834,7 +986,7 @@
             </div>
             <div class="manual-card">
               <strong>步驟 3：選年級（國一～國三或「高三(含)以下各科」）→ 前往 Gemini</strong>
-              <p>選好年級（國一／國二／國三會考衝刺或「高三(含)以下各科」）、勾選「📚 知識急救站」，還可在第 7 區寫下或按「🎤 用說的」表達不懂處，接著直接點最上方內定按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>！</p>
+              <p>選好年級（國一／國二／國三會考衝刺，或保留的「高三(含)以下各科」適用國小至高中全科）、勾選「📚 知識急救站」，並可在第 7 區寫下或按「🎤 用說的」描述卡關處，再點最上方內定按鈕 <strong>「複製並前往 Gemini ↗（內定）」</strong>！</p>
             </div>
             <div class="manual-card">
               <strong>步驟 4：在 Gemini 開 Canvas → 貼圖片與 Prompt 送出！</strong>
@@ -873,8 +1025,8 @@
               <p>一鍵提升亮度與黑白對比去除檯燈陰影，而且你畫的「紅筆圈題」會自動保留鮮明紅色！</p>
             </div>
             <div class="manual-card">
-              <strong>📓 本機「我的錯題本」＋ ⭐ 學習星星</strong>
-              <p>按「📓 存進錯題本」會保存在裝置本機瀏覽器（IndexedDB），可依科目篩選、標記「⭐ 弄懂了」升級學習稱號，還能一鍵列印 A4 <strong>「段考錯題複習單」</strong>！</p>
+              <strong>📓 獨立本機「我的錯題本」＋ ⭐ 學習星星</strong>
+              <p>按「📓 存進錯題本」會儲存在本機瀏覽器獨立資料庫（不與國小版互蓋），可依科目篩選、標記「⭐ 弄懂了」升級稱號（探索新手 → 全科會考王者）、自動統計 Top 3 弱點數學概念，還能一鍵列印 A4 <strong>「段考／會考錯題複習單」</strong>！</p>
             </div>
             <div class="manual-card">
               <strong>📥 下載 PNG ／ 複製圖片</strong>
@@ -933,8 +1085,12 @@
               <p>直接點 Prompt 下方的「🛟 救火快捷句」（例如「講太快！拆更小步＋畫圖」、「別暴雷！換簡單數字示範」、「字太多！3 句白話重說」），一鍵複製貼到對話框立刻拉回節奏。</p>
             </div>
             <div class="manual-faq-item">
-              <strong>Q4：照片、錯題本、數學詞典與內建語音安全嗎？會消耗 API 費用嗎？</strong>
-              <p>完全安全且免費！本 App 為 100% 純前端靜態網頁，圖片修圖、本機錯題本、72 單元離線「看懂數學的話」與 31 段內嵌大姊姊 MP3 語音全部在本機執行，程式內不含任何 API Key 也不會上傳資料至開發者伺服器。</p>
+              <strong>Q4：照片、錯題本、108 單元數學詞典與語音安全嗎？會消耗 API 費用嗎？</strong>
+              <p>完全安全且免費！本 App 為 100% 純前端靜態網頁，圖片修圖、本機獨立錯題本、108 單元離線「數學概念圖解中心（國中 36 單元 ＋ 國小先修 72 單元 ＋ 24 對易混詞）」與離線語音導覽全部在裝置本機執行，程式內不含任何 API Key 也不會上傳資料至開發者伺服器。</p>
+            </div>
+            <div class="manual-faq-item">
+              <strong>Q5：如何在「📘 數學概念圖解中心」跨學段補底並帶回 Gemini？</strong>
+              <p>打開頂部「📘 數學概念圖解」即可在三分頁切換「國中 36 單元互動動畫實驗室（含 60fps 3 步自動導覽、🎯 36 單元圖形實作破關任務、一鍵經典情境、8 單元畫布直接拖曳、有聲朗讀與精熟進度）」、「國小 72 單元先修補底」與「24 對易混詞比一比」；單元下方與抽屜頂部皆提供一鍵跳轉國小先修與易混口訣，看懂後按底部黃色按鈕即可帶回主畫面配考卷問 Gemini！</p>
             </div>
             <div class="manual-faq-item">
               <strong>👨‍👩‍👧 老師／家長班級預設連結用法</strong>
@@ -980,6 +1136,17 @@
         </button>
       </div>
 
+      <div class="exam-countdown-bar" id="examCountdownBar" aria-label="段考會考學測倒數計時">
+        <div class="exam-countdown-left">
+          <span id="examDaysBadge" class="exam-days-badge">⏳ 設定大考／段考倒數</span>
+        </div>
+        <div class="exam-countdown-form">
+          <input type="text" id="examNameInput" class="exam-input" placeholder="如：會考／段考／學測" maxlength="16" style="width:130px;" />
+          <input type="date" id="examDateInput" class="exam-input" />
+          <button type="button" id="saveExamDateBtn" class="btn btn-secondary btn-sm">設定倒數</button>
+        </div>
+      </div>
+
       <div id="notebookTopWordsBar" class="notebook-top-words is-hidden" aria-label="最常卡關的數學詞統計">
         <span class="notebook-top-words-label">🎯 最常卡關的數學詞：</span>
         <div id="notebookTopWordsChips" class="math-words-smart-chips"></div>
@@ -987,6 +1154,7 @@
 
       <div class="notebook-filters" id="notebookFilters" role="group" aria-label="依科目篩選錯題">
         <button type="button" class="nb-filter-btn is-active" data-nb-filter="all">全部</button>
+        <button type="button" class="nb-filter-btn" data-nb-filter="due">📅 今日待複習 <span id="notebookDueBadge" class="nb-due-badge is-hidden">0</span></button>
         <button type="button" class="nb-filter-btn" data-nb-filter="unmastered">還沒弄懂</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="math">數學</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="chinese">國文</button>
@@ -1017,8 +1185,8 @@
     <div class="modal-card math-words-modal-card">
       <div class="math-words-modal-head">
         <div class="math-words-modal-title">
-          <h3 id="mathWordsModalTitle">📘 數學概念圖解中心｜國中 36 單元 ＋ 國小先修 72 單元（共 108 單元）</h3>
-          <span class="math-words-modal-sub">動手調參數看懂原理與常見迷思，按底部黃色按鈕一鍵帶回主畫面配考卷問 Gemini！</span>
+          <h3 id="mathWordsModalTitle">📘 數學概念圖解中心｜國中 36 ＋ 高中 24 ＋ 國小先修 72（共 132 單元）</h3>
+          <span class="math-words-modal-sub">動手拖曳、破關挑戰看懂原理與常見迷思，按底部按鈕一鍵帶回主畫面配考卷問 Gemini！</span>
         </div>
         <div class="modal-head-actions">
           <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較國中 12 對＋國小 12 對共 24 對易混詞">⚡ 24 對易混詞比一比</button>
@@ -1028,10 +1196,11 @@
         </div>
       </div>
 
-      <!-- 3-Tab Mode Switcher (JH 36 Units / Elem 72 Prereq Units / 24 Twin Pairs) -->
+      <!-- 4-Tab Mode Switcher (JH 36 / HS 24 / Elem 72 / 24 Twins) -->
       <div id="mathWordsModeTabs" class="math-words-mode-tabs" role="tablist" aria-label="數學圖解模式切換">
-        <button type="button" class="mw-mode-tab is-active" role="tab" aria-selected="true" data-mw-tab="jh">📐 國中 7–9 年級（36 單元動畫）</button>
-        <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="elem">📘 國小 1–6 年級（72 單元先修補底）</button>
+        <button type="button" class="mw-mode-tab is-active" role="tab" aria-selected="true" data-mw-tab="jh">📐 國中 7–9 年級（36 單元）</button>
+        <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="hs">🏛️ 高中 10–12 年級（24 單元）</button>
+        <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="elem">📘 國小 1–6 年級（72 單元先修）</button>
         <button type="button" class="mw-mode-tab" role="tab" aria-selected="false" data-mw-tab="twins">⚡ 24 對易混詞比一比</button>
       </div>
 
@@ -1059,9 +1228,36 @@
 
       <div id="mathWordsIframeWrap" class="math-words-iframe-wrap">
         <iframe id="jhMathWordsFrame" class="math-words-iframe" title="國中數學概念圖解 7–9 年級 36 單元互動動畫詞典"></iframe>
+        <iframe id="hsMathWordsFrame" class="math-words-iframe is-hidden" title="高中數學概念圖解 10–12 年級 24 單元互動動畫實驗室"></iframe>
         <iframe id="mathWordsFrame" class="math-words-iframe is-hidden" title="數學先修補底 1–6 年級 72 單元互動圖解詞典"></iframe>
       </div>
     </div>
+  </div>
+
+  <!-- Phase A: 3-Step Gemini Launch Checklist HUD -->
+  <div id="geminiLaunchHud" class="gemini-hud-backdrop is-hidden" role="dialog" aria-label="貼上到 Gemini 三步驟檢查卡">
+    <div class="gemini-hud-card">
+      <div class="gemini-hud-head">
+        <strong>🚀 已複製 Prompt！貼到 Gemini 3 步驟</strong>
+        <button type="button" id="closeGeminiHudBtn" class="btn btn-ghost btn-sm" aria-label="關閉提醒">✕</button>
+      </div>
+      <ol class="gemini-hud-steps">
+        <li>✅ <strong>Prompt 已複製</strong>到剪貼簿，Gemini 分頁已開啟。</li>
+        <li>🎨 <strong>務必在輸入框下方開啟「工具 → Canvas」</strong>（亮藍燈！）。</li>
+        <li>🖼️ <strong>先貼上／上傳題目圖片</strong>，再按 <code>Ctrl+V</code> 貼上 Prompt 送出！</li>
+      </ol>
+      <div class="gemini-hud-actions">
+        <button type="button" id="hudCopyImgBtn" class="btn btn-amber btn-sm">📋 再複製題目圖</button>
+        <button type="button" id="hudDownloadImgBtn" class="btn btn-secondary btn-sm">📥 下載題目圖</button>
+        <button type="button" id="hudDoneBtn" class="btn btn-primary btn-sm">我知道了 ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Quick Bar (<=768px) -->
+  <div id="mobileQuickBar" class="mobile-quick-bar" aria-label="手機極速操作列">
+    <button type="button" id="mobileQuickCameraBtn" class="btn btn-amber">📸 拍題／選圖</button>
+    <button type="button" id="mobileQuickGeminiBtn" class="btn btn-cobalt">🚀 複製前往 Gemini ↗</button>
   </div>
 
   <!-- Toast Feedback -->
@@ -1069,6 +1265,7 @@
 
   <script src="math-words-index.js"></script>
   <script src="jh-math-words-index.js"></script>
+  <script src="hs-math-words-index.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

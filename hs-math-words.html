@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>高中數學概念圖解｜10–12 年級 24 單元互動動畫與破關實驗室</title>
+  <style>
+    :root {
+      --bg-page: #f3f6fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e7edf6;
+      --bg-scene: #f8fbff;
+      --ink-primary: #141f33;
+      --ink-secondary: #41516b;
+      --ink-muted: #687891;
+      --accent: #3b4cc0;
+      --accent-hover: #2d3b9e;
+      --accent-soft: #eaeefc;
+      --teal: #0e7490;
+      --teal-soft: #e0f3f8;
+      --amber: #c86b0d;
+      --amber-soft: #fef1e1;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #c73e3a;
+      --red-soft: #fdeceb;
+      --border: #d7e0ee;
+      --border-strong: #b7c5db;
+      --shadow: 0 6px 20px rgba(20, 31, 51, 0.08);
+    }
+    html[data-tutor-theme="mint"] {
+      --bg-page: #c4d5ce; --bg-surface: #d5e2dc; --bg-subtle: #b8cdc4; --bg-scene: #cddcd6;
+      --ink-primary: #112224; --ink-secondary: #284245; --ink-muted: #3e5b5f;
+      --accent: #2d3c9b; --accent-soft: #bfc7e3; --border: #96b2a8; --border-strong: #729488;
+    }
+    html[data-tutor-theme="dark"] {
+      --bg-page: #0c1322; --bg-surface: #151f33; --bg-subtle: #1c2942; --bg-scene: #0f172a;
+      --ink-primary: #e8eefc; --ink-secondary: #b6c4df; --ink-muted: #8496b8;
+      --accent: #818cf8; --accent-hover: #a5b4fc; --accent-soft: rgba(129,140,248,0.18);
+      --teal: #22b8cf; --teal-soft: rgba(34,184,207,0.16); --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.16);
+      --green: #4ade80; --green-soft: rgba(74,222,128,0.16); --red: #f87171; --red-soft: rgba(248,113,113,0.18);
+      --border: #263654; --border-strong: #3b4f76; --shadow: 0 8px 24px rgba(0,0,0,0.42);
+    }
+    html[data-tutor-theme="contrast"] {
+      --bg-page: #fff; --bg-surface: #fff; --bg-subtle: #f1f4f9; --ink-primary: #0a101a; --border: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--bg-page); color: var(--ink-primary); }
+    .is-hidden { display: none !important; }
+    .lab-header {
+      background: linear-gradient(135deg, #1e296b 0%, #3b4cc0 52%, #0e7490 100%);
+      color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .lab-header h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .lab-header p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.92; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    .mastery-banner {
+      background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow);
+    }
+    .mastery-bar { width: 200px; height: 9px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .mastery-bar > div { height: 100%; background: linear-gradient(90deg, var(--teal), var(--accent)); transition: width 260ms ease; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .grade-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grade-tab, .btn {
+      border: 1.5px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);
+      border-radius: 10px; padding: 7px 13px; font-size: 0.83rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .grade-tab.is-active, .btn-pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .search-input {
+      min-width: 240px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--ink-primary); font-family: inherit; font-size: 0.84rem;
+    }
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
+    .unit-card {
+      background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px;
+      cursor: pointer; transition: transform 160ms ease, border-color 160ms ease; box-shadow: var(--shadow);
+    }
+    .unit-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .unit-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .unit-card h3 { margin: 0 0 6px; font-size: 0.98rem; font-weight: 800; }
+    .unit-card p { margin: 0 0 8px; font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.5; }
+    .unit-miscon-mini { font-size: 0.76rem; color: var(--amber); background: var(--amber-soft); padding: 5px 8px; border-radius: 8px; font-weight: 600; }
+    .grade-tag { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .grade-tag.g10 { background: var(--teal-soft); color: var(--teal); }
+    .grade-tag.g11 { background: var(--accent-soft); color: var(--accent); }
+    .grade-tag.g12 { background: var(--amber-soft); color: var(--amber); }
+    .mini-chip { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .mini-chip.drag { background: var(--amber-soft); color: var(--amber); }
+    .mini-chip.mission { background: var(--accent-soft); color: var(--accent); }
+    .mini-chip.ok { background: var(--green-soft); color: var(--green); }
+
+    .lab-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 880px) { .lab-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .preset-label { font-size: 0.78rem; font-weight: 800; color: var(--ink-secondary); }
+    .preset-chip {
+      border: 1.5px solid var(--border-strong); background: var(--bg-subtle); color: var(--ink-primary);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .preset-chip.is-trap { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .svg-stage { position: relative; background: #f8fbff; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; touch-action: none; }
+    .drag-hint-pill {
+      position: absolute; left: 10px; bottom: 8px; background: rgba(15, 23, 42, 0.84); color: #fde047;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; pointer-events: none;
+    }
+    .formula-bar {
+      margin: 10px 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft);
+      color: var(--accent); font-weight: 800; font-size: 0.9rem; text-align: center;
+    }
+    .step-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .step-tab {
+      border: 1.5px solid var(--border-strong); background: var(--bg-subtle); color: var(--ink-secondary);
+      padding: 7px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .step-tab.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .step-explain { font-size: 0.88rem; line-height: 1.6; padding: 10px 12px; border-radius: 10px; background: var(--bg-subtle); margin-bottom: 10px; }
+    .tour-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .speed-group { display: inline-flex; gap: 4px; }
+    .speed-btn { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary); border-radius: 8px; padding: 4px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .speed-btn.is-active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .slider-block { margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-row { display: flex; align-items: center; gap: 6px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .mission-box {
+      border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .mission-box.is-cleared { border-color: var(--green); background: var(--green-soft); }
+    .mission-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 800; font-size: 0.88rem; }
+    .mission-pill { padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; background: var(--accent); color: #fff; }
+    .mission-box.is-cleared .mission-pill { background: var(--green); }
+    .mission-progress { height: 8px; background: rgba(0,0,0,0.1); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .mission-progress > div { height: 100%; background: linear-gradient(90deg, var(--amber), var(--green)); transition: width 180ms ease; }
+    .mission-hint { font-size: 0.8rem; font-weight: 700; margin: 0 0 8px; }
+    .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .miscon-panel { background: var(--amber-soft); border: 1.5px solid var(--amber); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.83rem; }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; margin-top: 6px; padding: 8px 10px;
+      border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .quiz-opt.is-right { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .quiz-opt.is-wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .quiz-feedback { margin-top: 8px; font-size: 0.82rem; font-weight: 700; }
+    .quiz-feedback.is-ok { color: var(--green); }
+    .quiz-feedback.is-err { color: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div>
+      <h1>🏛️ 高中數學 24 單元互動動畫與破關實驗室（108 課綱 數A／數B／選修數甲）</h1>
+      <p>60fps 平滑動畫・8 單元畫布直接拖曳・偽 3D 空間向量旋轉・24 關圖形實作破關與 10 秒迷思快測</p>
+    </div>
+    <a href="index.html" class="btn btn-sm" style="text-decoration:none;">← 回到主畫面</a>
+  </header>
+
+  <main class="wrap">
+    <!-- Home View -->
+    <section id="homeView">
+      <div class="mastery-banner">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+          <strong id="masteryText">精熟進度：0 / 24（0%）</strong>
+          <strong id="missionTotalText" style="color:var(--accent);">實作破關：0 / 24</strong>
+          <div class="mastery-bar"><div id="masteryBarFill" style="width:0%"></div></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="onlyUnmasteredBtn" class="btn btn-sm">只看未精熟</button>
+          <button type="button" id="resetMasteryBtn" class="btn btn-sm">↻ 重設進度</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="grade-tabs" id="gradeTabs">
+          <button type="button" class="grade-tab is-active" data-grade="all">全部 24 單元</button>
+          <button type="button" class="grade-tab" data-grade="10">高一必修（8）</button>
+          <button type="button" class="grade-tab" data-grade="11">高二數 A/B（8）</button>
+          <button type="button" class="grade-tab" data-grade="12">高三數甲（8）</button>
+        </div>
+        <input type="search" id="searchInput" class="search-input" placeholder="🔍 搜尋單元、公式或關鍵字（如：單位圓、矩陣、微積分、貝氏）" />
+      </div>
+
+      <div id="unitGrid" class="unit-grid"></div>
+    </section>
+
+    <!-- Interactive Unit Lab View -->
+    <section id="labView" class="is-hidden">
+      <div class="lab-topbar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" id="backHomeBtn" class="btn btn-sm">← 返回 24 單元清單</button>
+          <span id="labGradeTag" class="grade-tag g10">高一必修</span>
+          <h2 id="labTitle" style="margin:0;font-size:1.12rem;">單元標題</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" id="markMasteredBtn" class="btn btn-sm">☆ 標記已精熟</button>
+          <button type="button" id="sendToTutorBtn" class="btn btn-pri btn-sm">🚀 用 Gemini Canvas 深度學這單元</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="card">
+          <div id="labExample" style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:8px;font-weight:700;"></div>
+          <div id="presetBar" class="preset-bar"></div>
+          <div id="svgStage" class="svg-stage"></div>
+          <div id="formulaBar" class="formula-bar"></div>
+          <div id="stepTabs" class="step-tabs">
+            <button type="button" class="step-tab is-active" data-step="0">① 核心定義</button>
+            <button type="button" class="step-tab" data-step="1">② 動態推導</button>
+            <button type="button" class="step-tab" data-step="2">③ 破除迷思</button>
+          </div>
+          <div id="stepExplain" class="step-explain"></div>
+          <div class="tour-bar">
+            <button type="button" id="playTourBtn" class="btn btn-teal btn-sm">▶ 3 步自動導覽</button>
+            <button type="button" id="pauseTourBtn" class="btn btn-sm is-hidden">⏸ 暫停</button>
+            <button type="button" id="resetLabBtn" class="btn btn-sm">↻ 重設</button>
+            <div class="speed-group" id="speedGroup">
+              <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+              <button type="button" class="speed-btn is-active" data-speed="1">1×</button>
+              <button type="button" class="speed-btn" data-speed="1.5">1.5×</button>
+            </div>
+            <button type="button" id="speakStepBtn" class="btn btn-sm">🔊 聽講解</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="missionBox" class="mission-box">
+            <div class="mission-head">
+              <span>🎯 圖形實作破關任務</span>
+              <span id="missionStatusPill" class="mission-pill">動手挑戰</span>
+            </div>
+            <div id="missionGoal" style="font-size:0.84rem;font-weight:700;"></div>
+            <div class="mission-progress"><div id="missionProgressFill" style="width:0%"></div></div>
+            <p id="missionHint" class="mission-hint"></p>
+            <div class="mission-actions">
+              <button type="button" id="startMissionBtn" class="btn btn-pri btn-sm">🎯 開始實作破關</button>
+              <button type="button" id="tipMissionBtn" class="btn btn-sm is-hidden">💡 看提示</button>
+              <button type="button" id="revealMissionBtn" class="btn btn-amber btn-sm is-hidden">✨ 示範解答</button>
+              <button type="button" id="soundToggleBtn" class="btn btn-sm">🔔 音效開</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;">🎛️ 動手調參數看圖形變化</div>
+            <div class="slider-block">
+              <div class="slider-head"><span id="ctrl1Label">參數 1</span><span id="ctrl1Val">0</span></div>
+              <div class="slider-row">
+                <button type="button" id="ctrl1Minus" class="btn btn-sm">−</button>
+                <input type="range" id="ctrl1Range" />
+                <button type="button" id="ctrl1Plus" class="btn btn-sm">＋</button>
+              </div>
+            </div>
+            <div class="slider-block" style="margin-bottom:0;">
+              <div class="slider-head"><span id="ctrl2Label">參數 2</span><span id="ctrl2Val">0</span></div>
+              <div class="slider-row">
+                <button type="button" id="ctrl2Minus" class="btn btn-sm">−</button>
+                <input type="range" id="ctrl2Range" />
+                <button type="button" id="ctrl2Plus" class="btn btn-sm">＋</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="miscon-panel">
+            <strong>⚠️ 108 課綱／學測必檢迷思</strong>
+            <div id="misconBox" style="margin-top:4px;"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <strong style="font-size:0.86rem;">🎯 10 秒學測迷思快測</strong>
+            <div id="quizQuestion" style="font-size:0.84rem;margin-top:6px;font-weight:700;"></div>
+            <div id="quizOptions"></div>
+            <div id="quizFeedback" class="quiz-feedback"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <button type="button" id="prevUnitBtn" class="btn btn-sm">← 上一單元</button>
+            <button type="button" id="nextUnitBtn" class="btn btn-sm">下一單元 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="hs-math-words-index.js"></script>
+  <script src="hs-math-words-scenes.js"></script>
+  <script src="hs-math-words-lab.js"></script>
+</body>
+</html>
